@@ -1,0 +1,39 @@
+# ShelfLife food detector — dataset config (Ultralytics YOLO format)
+# DRAFT class list (Step 1). Edit before collecting/labeling data:
+# class IDs must stay fixed once labeling starts.
+
+path: ./datasets/food   # dataset root (images/ and labels/ live here)
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  # Produce
+  0: apple
+  1: banana
+  2: orange
+  3: lemon
+  4: tomato
+  5: potato
+  6: onion
+  7: carrot
+  8: broccoli
+  9: bell_pepper
+  10: cucumber
+  11: lettuce
+  12: avocado
+  13: strawberry
+  14: grapes
+  # Dairy & eggs
+  15: egg
+  16: milk
+  17: cheese
+  18: yogurt
+  19: butter
+  # Protein
+  20: chicken
+  21: beef
+  22: fish
+  # Bakery & other
+  23: bread
+  24: tofu
