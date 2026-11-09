@@ -1,0 +1,86 @@
+import { useEffect, useState } from "react";
+import RecipeCard from "../components/RecipeCard";
+import { api } from "../services/api";
+import type { InventoryItem, Recipe } from "../types";
+
+const DIETS = ["vegetarian", "vegan", "gluten-free", "dairy-free", "high-protein"];
+
+export default function Recipes() {
+  const [inventory, setInventory] = useState<InventoryItem[]>([]);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [diets, setDiets] = useState<string[]>([]);
+  const [maxMinutes, setMaxMinutes] = useState<number | "">(30);
+  const [recipes, setRecipes] = useState<Recipe[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api.listInventory().then(setInventory).catch((e) => setError(e.message));
+  }, []);
+
+  const toggle = (list: string[], set: (v: string[]) => void, v: string) =>
+    set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+
+  const generate = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      setRecipes(await api.recipes({
+        priority_item_ids: selected,
+        dietary_preferences: diets,
+        max_minutes: maxMinutes === "" ? undefined : maxMinutes,
+        servings: 2,
+        count: 3,
+      }));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <section className="space-y-4 rounded-xl border bg-white p-4">
+        <div>
+          <h2 className="mb-2 font-semibold">Ingredients to use first (optional)</h2>
+          <div className="flex flex-wrap gap-2">
+            {inventory.map((it) => (
+              <button key={it.id} onClick={() => toggle(selected, setSelected, it.id)}
+                className={`rounded-full border px-3 py-1 text-sm capitalize ${
+                  selected.includes(it.id) ? "border-emerald-600 bg-emerald-50" : ""}`}>
+                {it.name}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <h2 className="mb-2 font-semibold">Dietary preferences</h2>
+          <div className="flex flex-wrap gap-2">
+            {DIETS.map((d) => (
+              <button key={d} onClick={() => toggle(diets, setDiets, d)}
+                className={`rounded-full border px-3 py-1 text-sm ${
+                  diets.includes(d) ? "border-emerald-600 bg-emerald-50" : ""}`}>
+                {d}
+              </button>
+            ))}
+          </div>
+        </div>
+        <label className="flex items-center gap-2 text-sm">
+          Max cooking time (minutes)
+          <input type="number" min={5} value={maxMinutes}
+            onChange={(e) => setMaxMinutes(e.target.value === "" ? "" : Number(e.target.value))}
+            className="w-20 rounded border px-2 py-1" />
+        </label>
+        <button onClick={generate} disabled={busy}
+          className="rounded-lg bg-emerald-600 px-4 py-2 text-white disabled:opacity-50">
+          {busy ? "Generating..." : "Generate recipes"}
+        </button>
+      </section>
+      {error && <p className="rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      <div className="grid gap-4 md:grid-cols-2">
+        {recipes.map((r, i) => <RecipeCard key={i} recipe={r} />)}
+      </div>
+    </div>
+  );
+}

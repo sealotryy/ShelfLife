@@ -1,0 +1,92 @@
+"""Shelf-life estimates.
+
+Rough starting values (in days) loosely based on common guidance such as the
+USDA FoodKeeper (https://www.foodsafety.gov/keep-food-safe/foodkeeper-app).
+These are ESTIMATES for organization only, not food-safety guarantees.
+Tune or extend this table for your app.
+"""
+from datetime import date, timedelta
+
+# keyword -> {storage: days}
+SHELF_LIFE: dict[str, dict[str, int]] = {
+    "milk": {"fridge": 7, "freezer": 90},
+    "yogurt": {"fridge": 14, "freezer": 60},
+    "cheese": {"fridge": 21, "freezer": 120},
+    "butter": {"fridge": 60, "freezer": 270},
+    "eggplant": {"fridge": 5},
+    "egg": {"fridge": 28},
+    "chicken": {"fridge": 2, "freezer": 270},
+    "beef": {"fridge": 3, "freezer": 180},
+    "ground": {"fridge": 2, "freezer": 120},
+    "pork": {"fridge": 3, "freezer": 180},
+    "fish": {"fridge": 2, "freezer": 180},
+    "salmon": {"fridge": 2, "freezer": 180},
+    "shrimp": {"fridge": 2, "freezer": 180},
+    "bacon": {"fridge": 7, "freezer": 30},
+    "deli": {"fridge": 5, "freezer": 60},
+    "lettuce": {"fridge": 7},
+    "spinach": {"fridge": 5},
+    "kale": {"fridge": 7},
+    "herb": {"fridge": 7},
+    "cilantro": {"fridge": 7},
+    "berr": {"fridge": 5, "freezer": 240},
+    "strawberr": {"fridge": 5, "freezer": 240},
+    "banana": {"pantry": 5},
+    "apple": {"fridge": 30, "pantry": 7},
+    "orange": {"fridge": 21, "pantry": 7},
+    "lemon": {"fridge": 21, "pantry": 7},
+    "avocado": {"fridge": 5, "pantry": 4},
+    "tomato": {"pantry": 5, "fridge": 7},
+    "carrot": {"fridge": 21},
+    "broccoli": {"fridge": 5, "freezer": 300},
+    "pepper": {"fridge": 10},
+    "cucumber": {"fridge": 7},
+    "mushroom": {"fridge": 5},
+    "onion": {"pantry": 30, "fridge": 60},
+    "garlic": {"pantry": 90},
+    "potato": {"pantry": 30},
+    "bread": {"pantry": 5, "freezer": 90},
+    "tortilla": {"fridge": 30, "pantry": 7},
+    "tofu": {"fridge": 5, "freezer": 150},
+    "leftover": {"fridge": 4, "freezer": 90},
+    "juice": {"fridge": 10},
+}
+
+CATEGORY_DEFAULTS: dict[str, dict[str, int]] = {
+    "produce": {"fridge": 7, "pantry": 5, "freezer": 240},
+    "dairy": {"fridge": 10, "freezer": 90},
+    "meat": {"fridge": 3, "freezer": 180},
+    "seafood": {"fridge": 2, "freezer": 180},
+    "eggs": {"fridge": 28},
+    "bakery": {"pantry": 5, "freezer": 90},
+    "leftovers": {"fridge": 4, "freezer": 90},
+    "frozen": {"freezer": 180},
+    "condiment": {"fridge": 90},
+    "beverage": {"fridge": 10},
+    "pantry": {"pantry": 180},
+}
+FALLBACK = {"fridge": 7, "freezer": 90, "pantry": 30}
+DEFAULT_STORAGE = {"frozen": "freezer", "pantry": "pantry", "bakery": "pantry"}
+
+
+def default_storage(category: str) -> str:
+    return DEFAULT_STORAGE.get(category, "fridge")
+
+
+def estimate_shelf_life_days(name: str, category: str = "other", storage: str = "fridge") -> int:
+    name = name.lower()
+    for keyword, table in SHELF_LIFE.items():
+        if keyword in name and storage in table:
+            return table[storage]
+    table = CATEGORY_DEFAULTS.get(category, FALLBACK)
+    return table.get(storage, FALLBACK[storage])
+
+
+def estimate_expiration(name: str, category: str = "other", storage: str = "fridge",
+                        purchased_on: date | None = None) -> date:
+    start = purchased_on or date.today()
+    return start + timedelta(days=estimate_shelf_life_days(name, category, storage))
+
+
+def days_left(expires_on: date | None) -> int | None:
+    return None if expires_on is None else (expires_on - date.today()).days
