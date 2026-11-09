@@ -1,0 +1,9 @@
+# ML data and outputs (too large for git)
+ml/datasets/
+ml/raw/
+runs/
+*.pt
+
+__pycache__/
+.ipynb_checkpoints/
+.env

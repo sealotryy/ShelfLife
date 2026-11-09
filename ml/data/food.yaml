@@ -2,7 +2,7 @@
 # DRAFT class list (Step 1). Edit before collecting/labeling data.
 # Class IDs must stay fixed once labeling starts.
 
-path: ./datasets/food
+path: ml/datasets/food   # dataset root; run training from the repo root
 train: images/train
 val: images/val
 test: images/test

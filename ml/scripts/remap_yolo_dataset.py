@@ -1,0 +1,91 @@
+"""Merge a YOLO-format dataset (e.g. a Roboflow Universe export) into ShelfLife's dataset.
+
+Boxes whose class is one of our foods are renumbered to our class IDs; everything
+else is dropped. Images left with no boxes are skipped.
+
+Usage:
+    python ml/scripts/remap_yolo_dataset.py path/to/roboflow_export --prefix rf_fridge1
+    python ml/scripts/remap_yolo_dataset.py path/to/export --dry-run   # just report the mapping
+"""
+import argparse
+import shutil
+from collections import Counter
+from pathlib import Path
+
+import yaml
+
+from classes import load_classes, to_shelflife
+
+SPLIT_NAMES = {"train": "train", "valid": "val", "val": "val", "test": "test"}
+IMG_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("src", type=Path, help="dataset folder containing data.yaml")
+    p.add_argument("--out", type=Path, default=Path("ml/datasets/food"))
+    p.add_argument("--prefix", default=None, help="filename prefix to avoid collisions (default: folder name)")
+    p.add_argument("--dry-run", action="store_true")
+    args = p.parse_args()
+
+    classes = load_classes()
+    src_yaml = yaml.safe_load((args.src / "data.yaml").read_text())
+    src_names = src_yaml["names"]
+    if isinstance(src_names, dict):
+        src_names = [src_names[k] for k in sorted(src_names, key=int)]
+
+    id_map = {}  # source id -> our id
+    print("Class mapping:")
+    for i, name in enumerate(src_names):
+        ours = to_shelflife(name, classes)
+        print(f"  {name!r:28} -> {ours or '(dropped)'}")
+        if ours:
+            id_map[i] = classes[ours]
+    if not id_map:
+        raise SystemExit("No classes matched ShelfLife's list; add aliases in classes.py.")
+    if args.dry_run:
+        return
+
+    prefix = args.prefix or args.src.name
+    kept_imgs, box_counts = Counter(), Counter()
+    inv = {v: k for k, v in classes.items()}
+
+    for split_dir in args.src.iterdir():
+        split = SPLIT_NAMES.get(split_dir.name)
+        if not split or not (split_dir / "images").is_dir():
+            continue
+        out_img = args.out / "images" / split
+        out_lbl = args.out / "labels" / split
+        out_img.mkdir(parents=True, exist_ok=True)
+        out_lbl.mkdir(parents=True, exist_ok=True)
+
+        for img in (split_dir / "images").iterdir():
+            if img.suffix.lower() not in IMG_EXTS:
+                continue
+            lbl = split_dir / "labels" / (img.stem + ".txt")
+            if not lbl.exists():
+                continue
+            lines = []
+            for line in lbl.read_text().splitlines():
+                parts = line.split()
+                if len(parts) != 5:  # skip polygon/segmentation rows
+                    continue
+                src_id = int(parts[0])
+                if src_id in id_map:
+                    lines.append(" ".join([str(id_map[src_id])] + parts[1:]))
+                    box_counts[inv[id_map[src_id]]] += 1
+            if not lines:
+                continue
+            stem = f"{prefix}_{img.stem}"
+            shutil.copy2(img, out_img / (stem + img.suffix.lower()))
+            (out_lbl / (stem + ".txt")).write_text("\n".join(lines) + "\n")
+            kept_imgs[split] += 1
+
+    print(f"\nImages added: {dict(kept_imgs)}")
+    print("Boxes added per class:")
+    for name, n in box_counts.most_common():
+        print(f"  {name:12} {n}")
+
+
+if __name__ == "__main__":
+    main()
