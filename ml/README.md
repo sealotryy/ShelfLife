@@ -5,9 +5,9 @@ A YOLO object detector, fine-tuned on food images, that finds and counts groceri
 | Step | Status |
 |---|---|
 | 1. Choose classes (`data/food.yaml`) | ✅ draft |
-| 2. Collect data | 🔄 in progress |
-| 3. Label your own photos | ⬜ |
-| 4. Train | ⬜ |
+| 2. Collect data | ✅ Roboflow merged |
+| 3. Label your own photos | ⏸ later |
+| 4. Train | 🔄 in progress |
 | 5. Evaluate | ⬜ |
 | 6. Serve from FastAPI | ⬜ |
 
@@ -49,3 +49,12 @@ It prints which of our classes Open Images doesn't have; get those from A or C.
 ```bash
 python ml/scripts/dataset_stats.py      # flags classes with < 100 train boxes
 ```
+
+## Step 4: train (Google Colab)
+
+1. Check your data: `python ml/scripts/dataset_stats.py`
+2. Package it: `python ml/scripts/package_dataset.py` → `ml/food_dataset.zip`
+   (creates a validation split from 15% of train if you don't have one)
+3. Upload the zip to Google Drive: `MyDrive/shelflife/food_dataset.zip`
+4. Open `ml/train_colab.ipynb` in Colab (File → Upload notebook), set **Runtime → T4 GPU**, run all cells.
+5. Download `MyDrive/shelflife/runs/food_v1/weights/best.pt` — your trained model.
