@@ -59,7 +59,7 @@ def main():
         out_img.mkdir(parents=True, exist_ok=True)
         out_lbl.mkdir(parents=True, exist_ok=True)
 
-        for img in (split_dir / "images").iterdir():
+        for i, img in enumerate((split_dir / "images").iterdir()):
             if img.suffix.lower() not in IMG_EXTS:
                 continue
             lbl = split_dir / "labels" / (img.stem + ".txt")
@@ -76,7 +76,7 @@ def main():
                     box_counts[inv[id_map[src_id]]] += 1
             if not lines:
                 continue
-            stem = f"{prefix}_{img.stem}"
+            stem = f"{prefix}_{split}_{i:06d}"
             shutil.copy2(img, out_img / (stem + img.suffix.lower()))
             (out_lbl / (stem + ".txt")).write_text("\n".join(lines) + "\n")
             kept_imgs[split] += 1

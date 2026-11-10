@@ -33,7 +33,7 @@ ALIASES = {
     "pickle": "pickles", "pickle jar": "pickles",
     "bacon pack": "bacon", "sliced ham": "ham",
     "ketchup bottle": "ketchup", "tomato ketchup": "ketchup",
-    "mustard bottle": "mustard", "mayo": "mayonnaise",
+    "mustard bottle": "mustard", "mayo": "mayonnaise", 
 }
 
 
