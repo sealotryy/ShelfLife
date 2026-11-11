@@ -41,7 +41,7 @@ Instead of manually maintaining a grocery inventory, users simply take pictures 
 | Frontend | React, TypeScript, Vite |
 | Styling | Tailwind CSS |
 | Backend | Python, FastAPI |
-| AI / Computer Vision |
+| AI / Computer Vision | Python, YOLO |
 | Recipe Generation | Gemini API |
 | Database | Supabase (PostgreSQL) |
 | Image Storage | Supabase Storage |
