@@ -6,8 +6,27 @@ Storage = Literal["fridge", "freezer", "pantry"]
 Status = Literal["active", "consumed", "discarded"]
 
 
+class Box(BaseModel):
+    """One detected object; corners are fractions (0-1) of the image width/height."""
+    x1: float
+    y1: float
+    x2: float
+    y2: float
+    confidence: float
+
+
 class DetectedItem(BaseModel):
-    """An item Gemini Vision found in a photo, before the user confirms it."""
+    """A food found in a photo, before the user confirms it."""
+    name: str
+    category: str = "other"
+    quantity: float = 1
+    unit: str = "item"
+    confidence: float = Field(0.5, ge=0, le=1)
+    boxes: list[Box] = []  # filled by the YOLO detector; Gemini leaves it empty
+
+
+class GeminiItem(BaseModel):
+    """Schema Gemini fills in (no boxes: Gemini doesn't return reliable coordinates)."""
     name: str
     category: str = "other"
     quantity: float = 1

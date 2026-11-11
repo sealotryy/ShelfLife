@@ -2,7 +2,7 @@
 from google.genai import types
 
 from config import GEMINI_MODEL
-from models import DetectedItem
+from models import DetectedItem, GeminiItem
 from services.gemini_client import get_client
 
 PROMPT = """You are a grocery and refrigerator inventory assistant.
@@ -24,7 +24,7 @@ def detect_food_items(image_bytes: bytes, mime_type: str) -> list[DetectedItem]:
         contents=[types.Part.from_bytes(data=image_bytes, mime_type=mime_type), PROMPT],
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
-            response_schema=list[DetectedItem],
+            response_schema=list[GeminiItem],
             temperature=0.2,
         ),
     )
@@ -35,7 +35,6 @@ def detect_food_items(image_bytes: bytes, mime_type: str) -> list[DetectedItem]:
         name = item.name.strip().lower()
         if not name:
             continue
-        item.name = name
-        item.quantity = max(item.quantity, 0)
-        cleaned.append(item)
+        cleaned.append(DetectedItem(**{**item.model_dump(), "name": name,
+                                       "quantity": max(item.quantity, 0)}))
     return cleaned
