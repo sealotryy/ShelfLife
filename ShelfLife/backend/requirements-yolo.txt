@@ -1,0 +1,4 @@
+# Extra dependencies for DETECTOR=yolo (ShelfLife's own food model). Installs PyTorch (~1 GB).
+-r requirements.txt
+ultralytics>=8.3
+pillow-heif>=0.18   # read iPhone HEIC photos

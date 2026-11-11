@@ -68,6 +68,7 @@ Instead of manually maintaining a grocery inventory, users simply take pictures 
 
 - [ ] Build the frontend dashboard.
 - [ ] Implement grocery image uploads.
+- [ ] Integrate model for food recognition.
 - [ ] Train ML model for food recognition.
 - [ ] Implement food inventory management.
 - [ ] Develop automated freshness estimation.
