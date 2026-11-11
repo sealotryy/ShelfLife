@@ -4,7 +4,6 @@ from fastapi import APIRouter, File, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
 
 from config import DETECTOR
-from database import inventory as db
 from models import ScanResult
 from services.detection import Detector, detect
 from services.detector import ModelNotAvailable
@@ -17,10 +16,10 @@ MAX_BYTES = 10 * 1024 * 1024
 
 
 @router.post("", response_model=dict)
-async def scan_image(file: UploadFile = File(...), save_image: bool = False,
+async def scan_image(file: UploadFile = File(...),
                      detector: Optional[Detector] = None):
     """Detect food in a photo. Returns items for the user to confirm;
-    nothing is added to inventory until POST /inventory/confirm.
+    nothing is saved (saving to inventory comes with the database).
 
     `detector` overrides the DETECTOR setting for this request ("yolo" or "gemini").
     YOLO results include `boxes` (0-1 image coordinates) for drawing on the photo."""
@@ -49,6 +48,4 @@ async def scan_image(file: UploadFile = File(...), save_image: bool = False,
             estimated_expiration=estimate_expiration(d.name, d.category, storage),
         ))
 
-    image_url = db.upload_image(data, file.content_type) if save_image else None
-    return {"items": [r.model_dump(mode="json") for r in results],
-            "image_url": image_url, "detector": used}
+    return {"items": [r.model_dump(mode="json") for r in results], "detector": used}

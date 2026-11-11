@@ -12,6 +12,13 @@ cp .env.example .env                              # then fill in keys
 
 API docs: http://localhost:8000/docs
 
+## Status
+
+- `POST /scan`: working (food detection + freshness estimates).
+- Inventory database: being rebuilt. The old Supabase layer and the `/inventory` and
+  `/recipes` routes were removed; the Pydantic shapes in `models.py` (`InventoryItem`, etc.)
+  and the Gemini recipe code in `services/recipes.py` are kept for reuse.
+
 ## Food detection (`POST /scan`)
 
 `DETECTOR` in `.env` picks how photos are scanned:

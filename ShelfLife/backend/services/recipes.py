@@ -1,4 +1,7 @@
-"""Recipe generation with Gemini, prioritizing food that expires soon."""
+"""Recipe generation with Gemini, prioritizing food that expires soon.
+
+Not exposed as a route yet: it needs the inventory database to read items from.
+"""
 import json
 
 from google.genai import types
