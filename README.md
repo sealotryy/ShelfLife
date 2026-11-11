@@ -68,7 +68,7 @@ Instead of manually maintaining a grocery inventory, users simply take pictures 
 
 - [ ] Build the frontend dashboard.
 - [ ] Implement grocery image uploads.
-- [ ] Integrate Gemini Vision for food recognition.
+- [ ] Integrate model for food recognition.
 - [ ] Implement food inventory management.
 - [ ] Develop automated freshness estimation.
 - [ ] Integrate Supabase database and image storage.
