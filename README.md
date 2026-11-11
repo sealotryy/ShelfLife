@@ -41,7 +41,7 @@ Instead of manually maintaining a grocery inventory, users simply take pictures 
 | Frontend | React, TypeScript, Vite |
 | Styling | Tailwind CSS |
 | Backend | Python, FastAPI |
-| AI / Computer Vision | Gemini Vision API |
+| AI / Computer Vision | Python, YOLO |
 | Recipe Generation | Gemini API |
 | Database | Supabase (PostgreSQL) |
 | Image Storage | Supabase Storage |
@@ -69,6 +69,7 @@ Instead of manually maintaining a grocery inventory, users simply take pictures 
 - [ ] Build the frontend dashboard.
 - [ ] Implement grocery image uploads.
 - [ ] Integrate model for food recognition.
+- [ ] Train ML model for food recognition.
 - [ ] Implement food inventory management.
 - [ ] Develop automated freshness estimation.
 - [ ] Integrate Supabase database and image storage.
