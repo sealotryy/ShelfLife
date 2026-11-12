@@ -1,6 +1,7 @@
 # ML data and outputs (too large for git)
 ml/datasets/
 ml/raw/
+ml/.venv/
 runs/
 *.pt
 
@@ -8,3 +9,4 @@ __pycache__/
 .ipynb_checkpoints/
 .env
 ml/food_dataset.zip
+.DS_Store

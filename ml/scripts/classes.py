@@ -33,12 +33,20 @@ ALIASES = {
     "pickle": "pickles", "pickle jar": "pickles",
     "bacon pack": "bacon", "sliced ham": "ham",
     "ketchup bottle": "ketchup", "tomato ketchup": "ketchup",
-    "mustard bottle": "mustard", "mayo": "mayonnaise", 
+    "mustard bottle": "mustard", "mayo": "mayonnaise",
+    # fridge datasets added in round 2 (whatsInYourFridge, Smart Fridge, Northumbria, ...)
+    "bellpepper": "bell_pepper", "capsicum": "bell_pepper",
+    "chickenbreast": "chicken", "whole chicken": "chicken",
+    "grated cheese": "cheese", "goat cheese": "cheese",
+    "mayonaise": "mayonnaise", "stawberry": "strawberry",
+    "apple green": "apple", "apple red": "apple", "meat red": "beef",
+    "pickled food jar": "pickles", "potatoes package": "potato",
+    "natural yoghurt": "yogurt", "peppers": "bell_pepper", "red grapes": "grapes",
 }
 
 
 def normalize(name: str) -> str:
-    return re.sub(r"[\s_\-]+", " ", name.strip().lower())
+    return re.sub(r"[\s_\-]+", " ", name.strip().lower()).strip()
 
 
 def load_classes() -> dict[str, int]:

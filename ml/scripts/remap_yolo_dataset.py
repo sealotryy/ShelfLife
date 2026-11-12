@@ -1,18 +1,22 @@
 """Merge a YOLO-format dataset (e.g. a Roboflow Universe export) into ShelfLife's dataset.
 
 Boxes whose class is one of our foods are renumbered to our class IDs; everything
-else is dropped. Images left with no boxes are skipped.
+else is dropped. Images left with no boxes are skipped, and so are images already in the dataset
+(many Roboflow projects are forks of each other; a photo in both train and test
+would inflate the test score).
 
 Usage:
     python ml/scripts/remap_yolo_dataset.py path/to/roboflow_export --prefix rf_fridge1
     python ml/scripts/remap_yolo_dataset.py path/to/export --dry-run   # just report the mapping
 """
 import argparse
+import json
 import shutil
 from collections import Counter
 from pathlib import Path
 
 import yaml
+from PIL import Image
 
 from classes import load_classes, to_shelflife
 
@@ -20,11 +24,37 @@ SPLIT_NAMES = {"train": "train", "valid": "val", "val": "val", "test": "test"}
 IMG_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 
 
+def image_hash(path: Path) -> str:
+    """Difference hash: identical for the same photo at a different size or JPEG quality."""
+    with Image.open(path) as im:
+        px = list(im.convert("L").resize((9, 8)).getdata())
+    bits = "".join("1" if px[r * 9 + c] > px[r * 9 + c + 1] else "0" for r in range(8) for c in range(8))
+    return f"{int(bits, 2):016x}"
+
+
+def load_hashes(out: Path) -> dict[str, str]:
+    """Hashes of every image already merged, cached in <out>/.hashes.json."""
+    cache = out / ".hashes.json"
+    hashes = json.loads(cache.read_text()) if cache.exists() else {}
+    known = set(hashes.values())
+    new = [img for img in (out / "images").rglob("*")
+           if img.suffix.lower() in IMG_EXTS and img.name not in known]
+    if new:
+        print(f"Hashing {len(new)} existing images (one-time)...")
+        for img in new:
+            hashes[image_hash(img)] = img.name
+        cache.write_text(json.dumps(hashes))
+    return hashes
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("src", type=Path, help="dataset folder containing data.yaml")
     p.add_argument("--out", type=Path, default=Path("ml/datasets/food"))
     p.add_argument("--prefix", default=None, help="filename prefix to avoid collisions (default: folder name)")
+    p.add_argument("--max-per-source", type=int, default=2,
+                   help="Roboflow exports store several augmented copies of each photo "
+                        "(name.rf.<hash>.jpg); keep at most this many per original photo")
     p.add_argument("--dry-run", action="store_true")
     args = p.parse_args()
 
@@ -48,6 +78,9 @@ def main():
 
     prefix = args.prefix or args.src.name
     kept_imgs, box_counts = Counter(), Counter()
+    hashes = load_hashes(args.out)
+    dupes = 0
+    per_source = Counter()
     inv = {v: k for k, v in classes.items()}
 
     for split_dir in args.src.iterdir():
@@ -73,15 +106,26 @@ def main():
                 src_id = int(parts[0])
                 if src_id in id_map:
                     lines.append(" ".join([str(id_map[src_id])] + parts[1:]))
-                    box_counts[inv[id_map[src_id]]] += 1
             if not lines:
+                continue
+            source = img.name.split(".rf.")[0]
+            if per_source[source] >= args.max_per_source:
+                continue
+            h = image_hash(img)
+            if h in hashes:
+                dupes += 1
                 continue
             stem = f"{prefix}_{split}_{i:06d}"
             shutil.copy2(img, out_img / (stem + img.suffix.lower()))
             (out_lbl / (stem + ".txt")).write_text("\n".join(lines) + "\n")
+            hashes[h] = stem + img.suffix.lower()
+            per_source[source] += 1
+            for line in lines:
+                box_counts[inv[int(line.split()[0])]] += 1
             kept_imgs[split] += 1
 
-    print(f"\nImages added: {dict(kept_imgs)}")
+    (args.out / ".hashes.json").write_text(json.dumps(hashes))
+    print(f"\nImages added: {dict(kept_imgs)}   duplicates skipped: {dupes}")
     print("Boxes added per class:")
     for name, n in box_counts.most_common():
         print(f"  {name:12} {n}")

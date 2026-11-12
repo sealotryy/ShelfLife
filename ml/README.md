@@ -7,9 +7,9 @@ A YOLO object detector, fine-tuned on food images, that finds and counts groceri
 | 1. Choose classes (`data/food.yaml`) | ✅ draft |
 | 2. Collect data | ✅ Roboflow merged |
 | 3. Label your own photos | ⏸ later |
-| 4. Train | 🔄 in progress |
-| 5. Evaluate | ⬜ |
-| 6. Serve from FastAPI | ⬜ |
+| 4. Train | ✅ v2 (test mAP50 0.634) |
+| 5. Evaluate | ✅ |
+| 6. Serve from FastAPI | ✅ `backend/yolo-detector` branch |
 
 ## Dataset layout
 
@@ -45,12 +45,26 @@ It prints which of our classes Open Images doesn't have; get those from A or C.
 
 **C. Your own photos.** Take 100–300 photos of real fridges/groceries (step 3 covers labeling).
 
+**Remove duplicate photos** (Roboflow projects are often copies of each other; a photo in
+both train and test inflates the score). `remap_yolo_dataset.py` already skips duplicates
+when merging; this cleans up what's already there:
+```bash
+python ml/scripts/dedupe_dataset.py --dry-run
+python ml/scripts/dedupe_dataset.py
+```
+
 **Check balance** after each merge:
 ```bash
 python ml/scripts/dataset_stats.py      # flags classes with < 100 train boxes
 ```
 
-## Step 4: train (Google Colab)
+## Step 4: train on Kaggle (recommended: runs overnight with the tab closed)
+
+`ml/notebooks/train_kaggle.ipynb`: setup steps are in its first cell. It stops itself after
+11 hours (Kaggle's limit is 12) and can build on a previous `best.pt` instead of starting over.
+Free tier: about 30 GPU hours per week.
+
+## Step 4 (alternative): train on Google Colab
 
 1. Check your data: `python ml/scripts/dataset_stats.py`
 2. Package it: `python ml/scripts/package_dataset.py` → `ml/food_dataset.zip`
