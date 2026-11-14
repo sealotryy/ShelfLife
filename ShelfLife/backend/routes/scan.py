@@ -40,7 +40,7 @@ async def scan_image(file: UploadFile = File(...),
 
     results = []
     for d in detected:
-        storage = default_storage(d.category)
+        storage = default_storage(d.category, d.name)
         results.append(ScanResult(
             **d.model_dump(),
             storage=storage,
