@@ -55,6 +55,9 @@ def main():
     p.add_argument("--max-per-source", type=int, default=2,
                    help="Roboflow exports store several augmented copies of each photo "
                         "(name.rf.<hash>.jpg); keep at most this many per original photo")
+    p.add_argument("--only-with", default="",
+                   help="comma-separated ShelfLife classes; keep only images containing at least "
+                        "one of them (to take a slice of a big dataset without unbalancing ours)")
     p.add_argument("--dry-run", action="store_true")
     args = p.parse_args()
 
@@ -82,6 +85,7 @@ def main():
     dupes = 0
     per_source = Counter()
     inv = {v: k for k, v in classes.items()}
+    only_with = {classes[c.strip()] for c in args.only_with.split(",") if c.strip()}
 
     for split_dir in args.src.iterdir():
         split = SPLIT_NAMES.get(split_dir.name)
@@ -101,12 +105,19 @@ def main():
             lines = []
             for line in lbl.read_text().splitlines():
                 parts = line.split()
-                if len(parts) != 5:  # skip polygon/segmentation rows
+                if len(parts) > 5 and len(parts) % 2 == 1:  # polygon row: use its bounding box
+                    xs, ys = [float(v) for v in parts[1::2]], [float(v) for v in parts[2::2]]
+                    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+                    parts = [parts[0], f"{(x0 + x1) / 2:.6f}", f"{(y0 + y1) / 2:.6f}",
+                             f"{x1 - x0:.6f}", f"{y1 - y0:.6f}"]
+                if len(parts) != 5:
                     continue
                 src_id = int(parts[0])
                 if src_id in id_map:
                     lines.append(" ".join([str(id_map[src_id])] + parts[1:]))
             if not lines:
+                continue
+            if only_with and not any(int(l.split()[0]) in only_with for l in lines):
                 continue
             source = img.name.split(".rf.")[0]
             if per_source[source] >= args.max_per_source:

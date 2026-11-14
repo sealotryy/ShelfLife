@@ -47,3 +47,17 @@ names:
   29: ketchup
   30: mustard
   31: mayonnaise
+
+  # Added in round 3 (appended so IDs 0-31 stay the same)
+  32: mushroom
+  33: garlic
+  34: corn
+  35: cabbage
+  36: cauliflower
+  37: sausage
+  38: shrimp
+  39: ginger
+  40: lime
+  41: eggplant
+  42: green_beans
+  43: pork

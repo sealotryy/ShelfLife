@@ -42,6 +42,14 @@ ALIASES = {
     "apple green": "apple", "apple red": "apple", "meat red": "beef",
     "pickled food jar": "pickles", "potatoes package": "potato",
     "natural yoghurt": "yogurt", "peppers": "bell_pepper", "red grapes": "grapes",
+    # round 3 (Cook AI, Fridgify, FC, Combined Vegetables & Fruits)
+    "red onion": "onion", "swiss yoghurt": "yogurt", "swiss butter": "butter",
+    "red cabbage": "cabbage", "mushrooms": "mushroom", "sweetcorn": "corn",
+    "aubergine": "eggplant", "brinjal": "eggplant", "green bean": "green_beans",
+    "salami": "pork", "sausages": "sausage", "limes": "lime",
+    "yogurt occluded": "yogurt", "greenapple": "apple", "string bean": "green_beans",
+    "small shrimp": "shrimp", "pork belly": "pork", "napa cabbage": "cabbage",
+    "chicken thigh": "chicken", "chicken wing": "chicken", "tuna": "fish",
 }
 
 
