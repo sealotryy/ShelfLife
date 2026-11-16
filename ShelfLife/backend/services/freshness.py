@@ -23,6 +23,7 @@ SHELF_LIFE: dict[str, dict[str, int]] = {
     "salmon": {"fridge": 2, "freezer": 180},
     "shrimp": {"fridge": 2, "freezer": 180},
     "bacon": {"fridge": 7, "freezer": 30},
+    "sausage": {"fridge": 7, "freezer": 60},
     "deli": {"fridge": 5, "freezer": 60},
     "lettuce": {"fridge": 7},
     "spinach": {"fridge": 5},
@@ -35,6 +36,12 @@ SHELF_LIFE: dict[str, dict[str, int]] = {
     "apple": {"fridge": 30, "pantry": 7},
     "orange": {"fridge": 21, "pantry": 7},
     "lemon": {"fridge": 21, "pantry": 7},
+    "lime": {"fridge": 21, "pantry": 7},
+    "ginger": {"fridge": 21, "pantry": 7},
+    "cabbage": {"fridge": 14},
+    "cauliflower": {"fridge": 7, "freezer": 240},
+    "corn": {"fridge": 3, "freezer": 240},
+    "green bean": {"fridge": 5, "freezer": 240},
     "avocado": {"fridge": 5, "pantry": 4},
     "tomato": {"pantry": 5, "fridge": 7},
     "carrot": {"fridge": 21},
@@ -69,8 +76,15 @@ FALLBACK = {"fridge": 7, "freezer": 90, "pantry": 30}
 DEFAULT_STORAGE = {"frozen": "freezer", "pantry": "pantry", "bakery": "pantry"}
 
 
-def default_storage(category: str) -> str:
-    return DEFAULT_STORAGE.get(category, "fridge")
+def default_storage(category: str, name: str = "") -> str:
+    """Where an item usually goes. An item whose shelf-life entry has no fridge time
+    (garlic, potatoes, bananas) goes to the pantry even if its category says fridge."""
+    storage = DEFAULT_STORAGE.get(category, "fridge")
+    name = name.lower()
+    for keyword, table in SHELF_LIFE.items():
+        if keyword in name:
+            return storage if storage in table else next(iter(table))
+    return storage
 
 
 def estimate_shelf_life_days(name: str, category: str = "other", storage: str = "fridge") -> int:
