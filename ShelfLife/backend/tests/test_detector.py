@@ -79,7 +79,7 @@ def test_real_model_runs(monkeypatch):
     for item in items:
         assert item.quantity == len(item.boxes) >= 1
         assert all(0 <= v <= 1 for b in item.boxes for v in (b.x1, b.y1, b.x2, b.y2))
-    assert len(names) == 32
+    assert len(names) == 44
     detector.get_model.cache_clear()
 
 
