@@ -50,6 +50,13 @@ ALIASES = {
     "yogurt occluded": "yogurt", "greenapple": "apple", "string bean": "green_beans",
     "small shrimp": "shrimp", "pork belly": "pork", "napa cabbage": "cabbage",
     "chicken thigh": "chicken", "chicken wing": "chicken", "tuna": "fish",
+    # round 4: FOOD-INGREDIENTS (Nepali names in dashes) and capstoneyolo fruits_and_vegetables
+    "lemon nimbu": "lemon", "lime kagati": "lime", "green brinjal": "eggplant",
+    "palak indian spinach": "spinach", "palungo nepali spinach": "spinach",
+    "grapes black": "grapes", "grapes green": "grapes",
+    "banana pacche": "banana", "banana yelakki": "banana",
+    "capsicum green": "bell_pepper", "capsicum red": "bell_pepper", "capsicum yellow": "bell_pepper",
+    "onion normal": "onion", "tomato hybrid": "tomato", "tomato naati": "tomato",
 }
 
 
