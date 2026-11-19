@@ -6,7 +6,7 @@ set 18, the ketchup set just ketchup. Ultralytics' class loss treats every spot 
 background. 54% of our training photos come from sources labeling fewer than 20 of the 44 foods,
 which is why the models name a couple of foods in a packed fridge and ignore the rest.
 
-PartialLabelTrainer (a drop-in for Ultralytics' DetectionTrainer) fixes that:
+PartialLabelTrainer (for YOLO11) and PartialLabelYOLOETrainer (for YOLOE) fix that:
   * per photo, the class loss ignores the foods its source dataset doesn't label, so the model is
     neither rewarded nor punished for spotting lettuce in a smart_fridge photo;
   * mosaic augmentation stitches 4 photos from the SAME source, so that rule holds for the whole
@@ -55,6 +55,7 @@ def build_coverage() -> dict[str, list[int]]:
 import torch  # noqa: E402
 from ultralytics.data.augment import Mosaic  # noqa: E402
 from ultralytics.models.yolo.detect import DetectionTrainer  # noqa: E402
+from ultralytics.models.yolo.yoloe import YOLOEPETrainer  # noqa: E402
 from ultralytics.utils import DEFAULT_CFG, LOGGER  # noqa: E402
 from ultralytics.utils.loss import v8DetectionLoss  # noqa: E402
 
@@ -117,8 +118,8 @@ def _swap_mosaic(transform) -> int:
     return n
 
 
-class PartialLabelTrainer(DetectionTrainer):
-    """DetectionTrainer for merged datasets whose sources each label only some classes."""
+class _PartialLabels:
+    """Mixin: mask the class loss per source and use same-source mosaic."""
 
     def __init__(self, cfg=DEFAULT_CFG, overrides=None, _callbacks=None):
         super().__init__(cfg, overrides, _callbacks)
@@ -134,6 +135,14 @@ class PartialLabelTrainer(DetectionTrainer):
         if mode == "train":
             LOGGER.info(f"partial labels: same-source mosaic on {_swap_mosaic(dataset.transforms)} transform(s)")
         return dataset
+
+
+class PartialLabelTrainer(_PartialLabels, DetectionTrainer):
+    """DetectionTrainer (YOLO11 etc.) for merged datasets whose sources each label only some classes."""
+
+
+class PartialLabelYOLOETrainer(_PartialLabels, YOLOEPETrainer):
+    """Same, for fine-tuning YOLOE (text-prompt head; YOLOE uses the same detection loss)."""
 
 
 if __name__ == "__main__":
