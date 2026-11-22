@@ -1,14 +1,18 @@
 `best.pt` is ShelfLife's trained food detector (YOLO11s, 44 classes, about 19 MB).
 The backend loads it by default; set `YOLO_MODEL_PATH` in `backend/.env` to use a different file.
 
-Current model (v5): 44 foods, trained on Kaggle (2x T4) at 960 px starting from v4, with ~3,800 extra
-real-fridge photos and ~6,500 photos removed that labeled a whole pile as one box. Runs at 960 px
-(`YOLO_IMGSZ`, about 0.15 s per photo on a Mac). Test mAP50 0.719 / mAP50-95 0.528.
-On the same test photos v4 scores 0.707. Biggest gains: bacon 0.36 -> 0.55, avocado 0.51 -> 0.61,
-mayonnaise, cheese, strawberry, apple, carrot, banana (+0.03 to +0.06). Worse: sausage 0.18 -> 0.11,
-pickles 0.45 -> 0.39, tofu 0.79 -> 0.74.
-Counting (conf 0.35, crowded test photos with 10+ items): v4 misses 39% of items, v5 37%.
-Still weak: sausage, pickles, lettuce, grapes, mushroom, lime.
-(v4 was 0.712 vs v3's 0.692; v3 was 0.701 vs v2's 0.415 on the 32 foods both know.)
+Current model (v8): 44 foods. YOLOE-11L (larger than v1-v5's YOLO11s, pretrained on more varied
+images), fine-tuned on Kaggle with partial-label training: for each photo, foods its source dataset
+doesn't label are left out of the class loss, so unlabeled food isn't learned as background
+(ml/scripts/partial_labels.py). Runs at 640 px with confidence 0.25; about 0.3 s per photo on a Mac.
+
+Judged on photos no model trained on, not the usual test set (whose missing labels count correct
+finds as mistakes):
+- 1,037 never-seen photos (6 fruits, ml/datasets/unseen_fruit), mAP50: v5 0.341, v7 0.404, v8 0.392.
+- 400 crowded test photos (10+ items), share of items missed at conf 0.25 / 0.35, counting only foods
+  each photo's source labels: v5 34% / 40%, v7 26% / 32%, v8 25% / 31% (extra items: v8 11% / 7%).
+v7 and v8 are within about 1 point of each other: more training on the same data has stopped helping.
+Usual test set: mAP50 0.706 / mAP50-95 0.532.
+Still weak: sausage, pickles, lettuce, grapes; piles of the same food are undercounted.
 Training notebooks are in `ml/notebooks/` on the `ml-food-detector` branch.
 To update it, replace this file with the new run's `best.pt` and commit.
