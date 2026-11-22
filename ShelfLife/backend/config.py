@@ -13,5 +13,5 @@ DETECTOR = os.getenv("DETECTOR", "yolo")
 BACKEND_DIR = Path(__file__).resolve().parent
 # relative paths are relative to backend/, wherever uvicorn is started from
 YOLO_MODEL_PATH = str(BACKEND_DIR / os.getenv("YOLO_MODEL_PATH", "models/best.pt"))
-YOLO_CONF = float(os.getenv("YOLO_CONF", "0.35"))   # drop boxes below this confidence
-YOLO_IMGSZ = int(os.getenv("YOLO_IMGSZ", "960"))   # must match training image size (960 since model v5)
+YOLO_CONF = float(os.getenv("YOLO_CONF", "0.25"))   # drop boxes below this confidence (low: the review screen removes extras)
+YOLO_IMGSZ = int(os.getenv("YOLO_IMGSZ", "640"))   # must match training image size (640 for model v8)
