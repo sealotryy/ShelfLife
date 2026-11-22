@@ -48,6 +48,19 @@ CLASS_INFO: dict[str, tuple[str, str, str]] = {
     "ketchup": ("ketchup", "condiment", "bottle"),
     "mustard": ("mustard", "condiment", "bottle"),
     "mayonnaise": ("mayonnaise", "condiment", "bottle"),
+    # added in model v3
+    "mushroom": ("mushroom", "produce", "item"),
+    "garlic": ("garlic", "produce", "bulb"),
+    "corn": ("corn", "produce", "ear"),
+    "cabbage": ("cabbage", "produce", "head"),
+    "cauliflower": ("cauliflower", "produce", "head"),
+    "sausage": ("sausage", "meat", "item"),
+    "shrimp": ("shrimp", "seafood", "pack"),
+    "ginger": ("ginger", "produce", "item"),
+    "lime": ("lime", "produce", "item"),
+    "eggplant": ("eggplant", "produce", "item"),
+    "green_beans": ("green beans", "produce", "bag"),
+    "pork": ("pork", "meat", "item"),
 }
 
 

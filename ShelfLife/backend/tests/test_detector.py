@@ -7,6 +7,7 @@ from PIL import Image
 
 from services import detector
 from services.detector import ModelNotAvailable, group_detections
+from services.freshness import default_storage
 
 NAMES = {0: "apple", 9: "bell_pepper", 99: "mystery_food"}
 
@@ -36,7 +37,15 @@ def test_no_detections():
 
 
 def test_every_food_yaml_class_has_metadata():
-    assert len(detector.CLASS_INFO) == 32
+    assert len(detector.CLASS_INFO) == 44   # ml/data/food.yaml on ml-food-detector
+
+
+def test_item_storage_overrides_category():
+    # garlic, potatoes and bananas keep in the pantry even though "produce" defaults to the fridge
+    for name in ("garlic", "potato", "banana"):
+        assert default_storage("produce", name) == "pantry"
+    assert default_storage("produce", "lettuce") == "fridge"
+    assert default_storage("dairy") == "fridge"
 
 
 def test_load_image_applies_exif_rotation():
@@ -70,7 +79,7 @@ def test_real_model_runs(monkeypatch):
     for item in items:
         assert item.quantity == len(item.boxes) >= 1
         assert all(0 <= v <= 1 for b in item.boxes for v in (b.x1, b.y1, b.x2, b.y2))
-    assert len(names) == 32
+    assert len(names) == 44
     detector.get_model.cache_clear()
 
 
