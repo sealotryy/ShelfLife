@@ -13,10 +13,17 @@ export default function RecipeCard({ recipe }: { recipe: Recipe }) {
           <h3 className="text-lg font-semibold">{recipe.title}</h3>
           {tags && <span className="shrink-0 text-sm text-slate-500">{tags}</span>}
         </div>
+        {recipe.familiar && (
+          <span className="mt-1 inline-block rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800">
+            Everyday dish
+          </span>
+        )}
         {recipe.why && <p className="mt-1 text-sm text-emerald-700">{recipe.why}</p>}
         <p className="mt-3 text-sm"><b>From your fridge:</b> {recipe.uses_from_inventory.join(", ")}</p>
         {recipe.missing_ingredients.length > 0 && (
-          <p className="text-sm"><b>You'll need:</b> {recipe.missing_ingredients.join(", ")}</p>
+          <p className="text-sm">
+            <b>You'll need ({recipe.missing_ingredients.length}):</b> {recipe.missing_ingredients.join(", ")}
+          </p>
         )}
         <details className="mt-3 text-sm">
           <summary className="cursor-pointer font-medium text-emerald-700">
