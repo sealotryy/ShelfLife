@@ -12,7 +12,6 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
 from models import InventoryItem, Recipe, RecipeRequest
-
 from services.usda import mealdb
 
 # Our detector's food names -> TheMealDB ingredient names to search by (filter.php needs exact names)
@@ -53,7 +52,7 @@ NOT_THE_FOOD = {
 STAPLES = {"salt", "pepper", "black pepper", "water", "oil", "olive oil", "vegetable oil",
            "sunflower oil", "sugar", "ice", "cold water", "hot water", "boiling water"}
 
-MEAT = ["chicken", "beef", "pork", "lamb", "bacon", "ham", "sausage", "mince", "steak", "turkey",
+MEAT = ["meat", "mincemeat", "chicken", "beef", "pork", "lamb", "bacon", "ham", "sausage", "mince", "steak", "turkey",
         "duck", "veal", "goat", "chorizo", "pancetta", "prosciutto", "salami", "kidney", "liver",
         "fish", "salmon", "cod", "tuna", "prawn", "shrimp", "anchov", "haddock", "mackerel", "crab",
         "lobster", "mussel", "clam", "squid", "oyster", "gelatin", "lard", "suet"]
