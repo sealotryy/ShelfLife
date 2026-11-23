@@ -108,3 +108,10 @@ def test_route_uses_inventory(client, fake, monkeypatch):
 ])
 def test_usda_shelf_life(name, storage, days):
     assert estimate_shelf_life_days(name, "other", storage) == days
+
+
+def test_days_left_uses_the_users_date(fake):
+    inv = [item("spinach", 1), item("egg", 20)]
+    tomorrow = date.today() + timedelta(days=1)     # e.g. the server is already past midnight UTC
+    [r] = recipes.find_recipes(inv, RecipeRequest(count=1, today=tomorrow))
+    assert r.why == "Uses up spinach (expires today)."
