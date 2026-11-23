@@ -24,4 +24,4 @@ SUPABASE_INVENTORY_TABLE = os.getenv("SUPABASE_INVENTORY_TABLE", "inventory")
 # The recipes + USDA shelf-life code (shelflife-recipes-api/ at the repo root). The backend loads it
 # directly, so it doesn't need running as a separate server. Without it, /recipes answers 503 and
 # shelf life falls back to the built-in table.
-RECIPES_API_DIR = Path(os.getenv("RECIPES_API_DIR", BACKEND_DIR.parents[1] / "shelflife-recipes-api"))
+RECIPES_API_DIR = Path(os.getenv("RECIPES_API_DIR", BACKEND_DIR.parent.parent / "shelflife-recipes-api"))
