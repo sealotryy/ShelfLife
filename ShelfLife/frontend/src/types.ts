@@ -34,6 +34,7 @@ export interface RecipeRequest {
   priority_item_ids: string[];
   dietary_preferences: string[];
   count: number;
+  today?: string;
 }
 
 export interface Recipe {

@@ -9,9 +9,10 @@ No AI is involved: the recipes are real ones from TheMealDB, the matching is don
 """
 import re
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 
 from models import InventoryItem, Recipe, RecipeRequest
-from services.freshness import days_left
+
 from services.usda import mealdb
 
 # Our detector's food names -> TheMealDB ingredient names to search by (filter.php needs exact names)
@@ -134,11 +135,11 @@ def steps_of(instructions: str) -> list[str]:
     return lines
 
 
-def rank_inventory(items: list[InventoryItem], priority_ids: set[str]) -> list[dict]:
+def rank_inventory(items: list[InventoryItem], priority_ids: set[str], today: date | None = None) -> list[dict]:
     """Items the user picked first, then ones expiring within 2 days, then the rest by days left."""
     ranked = []
     for it in items:
-        dl = days_left(it.expires_on)
+        dl = None if it.expires_on is None else (it.expires_on - (today or date.today())).days
         picked = it.priority or it.id in priority_ids          # chosen by the user
         urgent = dl is not None and dl <= 2
         ranked.append({
@@ -164,7 +165,7 @@ def _why(used: list[dict]) -> str:
 
 def find_recipes(items: list[InventoryItem], req: RecipeRequest) -> list[Recipe]:
     client = mealdb()
-    ranked = rank_inventory(items, set(req.priority_item_ids))
+    ranked = rank_inventory(items, set(req.priority_item_ids), req.today)
     seen, search_items = set(), []
     for r in ranked:
         key = r["name"].lower().strip()

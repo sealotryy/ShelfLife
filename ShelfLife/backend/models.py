@@ -71,6 +71,7 @@ class RecipeRequest(BaseModel):
     priority_item_ids: list[str] = []      # inventory ids to feature (besides "use first" items)
     dietary_preferences: list[str] = []    # vegetarian, vegan, gluten-free, dairy-free, high-protein
     count: int = Field(3, ge=1, le=10)
+    today: Optional[date] = None           # the user's date (the server may be in another time zone)
 
 
 class Recipe(BaseModel):

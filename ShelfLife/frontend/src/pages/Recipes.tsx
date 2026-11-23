@@ -29,6 +29,7 @@ export default function Recipes() {
         priority_item_ids: selected,
         dietary_preferences: diets,
         count: 4,
+        today: new Date().toLocaleDateString("en-CA"),   // YYYY-MM-DD in the user's time zone
       }));
       setSearched(true);
     } catch (e) {
