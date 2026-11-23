@@ -1,11 +1,12 @@
 """Shelf-life estimates.
 
-Rough starting values (in days) loosely based on common guidance such as the
-USDA FoodKeeper (https://www.foodsafety.gov/keep-food-safe/foodkeeper-app).
-These are ESTIMATES for organization only, not food-safety guarantees.
-Tune or extend this table for your app.
+Uses the USDA FoodKeeper data (services/usda.py) when it has a number for the food and storage;
+otherwise the rough table below. These are ESTIMATES for organization only, not food-safety
+guarantees.
 """
 from datetime import date, timedelta
+
+from services.usda import shelf_life_days as usda_shelf_life_days
 
 # keyword -> {storage: days}
 SHELF_LIFE: dict[str, dict[str, int]] = {
@@ -88,6 +89,9 @@ def default_storage(category: str, name: str = "") -> str:
 
 
 def estimate_shelf_life_days(name: str, category: str = "other", storage: str = "fridge") -> int:
+    usda = usda_shelf_life_days(name, storage)
+    if usda is not None:
+        return usda
     name = name.lower()
     for keyword, table in SHELF_LIFE.items():
         if keyword in name and storage in table:

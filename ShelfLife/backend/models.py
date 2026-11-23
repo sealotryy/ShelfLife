@@ -68,18 +68,19 @@ class InventoryItem(InventoryItemCreate):
 
 
 class RecipeRequest(BaseModel):
-    priority_item_ids: list[str] = []
-    dietary_preferences: list[str] = []
-    max_minutes: Optional[int] = None
-    servings: int = 2
-    count: int = 3
+    priority_item_ids: list[str] = []      # inventory ids to feature (besides "use first" items)
+    dietary_preferences: list[str] = []    # vegetarian, vegan, gluten-free, dairy-free, high-protein
+    count: int = Field(3, ge=1, le=10)
+    today: Optional[date] = None           # the user's date (the server may be in another time zone)
 
 
 class Recipe(BaseModel):
     title: str
-    minutes: int
-    servings: int
     uses_from_inventory: list[str]
     missing_ingredients: list[str]
     steps: list[str]
     why: str = ""
+    image_url: Optional[str] = None
+    source_url: Optional[str] = None
+    category: Optional[str] = None
+    area: Optional[str] = None

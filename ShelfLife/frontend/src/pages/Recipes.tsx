@@ -9,9 +9,9 @@ export default function Recipes() {
   const [inventory, setInventory] = useState<InventoryItem[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
   const [diets, setDiets] = useState<string[]>([]);
-  const [maxMinutes, setMaxMinutes] = useState<number | "">(30);
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [busy, setBusy] = useState(false);
+  const [searched, setSearched] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -28,10 +28,10 @@ export default function Recipes() {
       setRecipes(await api.recipes({
         priority_item_ids: selected,
         dietary_preferences: diets,
-        max_minutes: maxMinutes === "" ? undefined : maxMinutes,
-        servings: 2,
-        count: 3,
+        count: 4,
+        today: new Date().toLocaleDateString("en-CA"),   // YYYY-MM-DD in the user's time zone
       }));
+      setSearched(true);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -66,18 +66,22 @@ export default function Recipes() {
             ))}
           </div>
         </div>
-        <label className="flex items-center gap-2 text-sm">
-          Max cooking time (minutes)
-          <input type="number" min={5} value={maxMinutes}
-            onChange={(e) => setMaxMinutes(e.target.value === "" ? "" : Number(e.target.value))}
-            className="w-20 rounded border px-2 py-1" />
-        </label>
-        <button onClick={generate} disabled={busy}
+        <button onClick={generate} disabled={busy || inventory.length === 0}
           className="rounded-lg bg-emerald-600 px-4 py-2 text-white disabled:opacity-50">
-          {busy ? "Generating..." : "Generate recipes"}
+          {busy ? "Finding recipes..." : "Find recipes"}
         </button>
+        <p className="text-xs text-slate-500">
+          {inventory.length === 0
+            ? "Your inventory is empty. Scan your fridge first."
+            : "Real recipes from TheMealDB, picked to use what expires soonest."}
+        </p>
       </section>
       {error && <p className="rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {searched && !busy && !error && recipes.length === 0 && (
+        <p className="rounded bg-slate-50 p-3 text-sm text-slate-600">
+          No recipes found for these ingredients{diets.length ? " and preferences" : ""}. Try fewer filters.
+        </p>
+      )}
       <div className="grid gap-4 md:grid-cols-2">
         {recipes.map((r, i) => <RecipeCard key={i} recipe={r} />)}
       </div>
