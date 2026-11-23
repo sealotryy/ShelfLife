@@ -22,6 +22,33 @@ DEFAULT_PATH = Path(os.environ.get("FOODKEEPER_PATH", Path(__file__).parent.pare
 LOCATIONS = {"pantry": "pantry", "refrigerate": "refrigerator", "freeze": "freezer"}
 UNIT_DAYS = {"hour": 1 / 24, "day": 1, "week": 7, "month": 30, "year": 365}
 
+# Plain names whose best USDA entry the word search can't pick on its own (the name also appears
+# in a dish, e.g. "apple" in "Fruit pies (apple, ...)", or USDA groups it under another name).
+# Each maps to the USDA display name for the fresh, everyday version of that food.
+ALIASES = {
+    "apple": "Apples",
+    "banana": "Bananas",
+    "lemon": "Citrus fruit (lemon, lime, orange, grapefruit, tangerines, clementines)",
+    "lime": "Citrus fruit (lemon, lime, orange, grapefruit, tangerines, clementines)",
+    "orange": "Citrus fruit (lemon, lime, orange, grapefruit, tangerines, clementines)",
+    "potato": "Potatoes",
+    "bell pepper": "Peppers",
+    "pepper": "Peppers",
+    "egg": "Eggs (in shell)",
+    "corn": "Corn on the cob",
+    "ham": "Ham (fully cooked, slices, half, or spiral cut)",
+    "bread": "Commercial bread products (including pan breads, flat breads, rolls, and buns)",
+    "fish": "Lean fish (cod, flounder, haddock, halibut, sole, etc.)",
+    "beef": "Beef (steaks)",
+    "pork": "Pork (loin chops, boneless)",
+    "chicken": "Chicken parts (breast halves, boneless)",
+    "sausage": "Sausage (fully cooked smoked links, kielbasa)",
+    "cheese": "Cheese (hard such as cheddar, swiss, block parmesan)",
+    "spinach": "Lettuce (leaf, spinach)",
+    "garlic": "Garlic",
+    "green beans": "Beans and peas (green, fava, lima, soybean, wax, snow, sugar snap)",
+}
+
 
 def download(path: Path = DEFAULT_PATH) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -179,19 +206,36 @@ class FoodKeeper:
         with open(path, encoding="utf-8") as f:
             return cls(json.load(f))
 
+    def alias(self, q: str) -> Food | None:
+        """The USDA entry for a plain food name in ALIASES (singular or plural), if the data has it."""
+        q = " ".join(re.findall(r"[a-z0-9]+", q.lower()))
+        target = ALIASES.get(q) or ALIASES.get(re.sub(r"(es|s)$", "", q))
+        if target and not hasattr(self, "_by_display"):
+            self._by_display = {f.display_name: f for f in self.foods.values()}
+        return self._by_display.get(target) if target else None
+
     def search(self, q: str, limit: int = 10) -> list[tuple[Food, float]]:
         q = q.lower().strip()
         tokens = re.findall(r"[a-z0-9]+", q)
         if not tokens:
             return []
-        results = []
+        # whole words only, plural OK: "corn" matches "corn on the cob" but not "corned beef"
+        words = [re.compile(rf"\b{re.escape(t)}(s|es)?\b") for t in tokens]
+        pinned = self.alias(q)
+        results = [(pinned, 1.0)] if pinned else []
         for food in self.foods.values():
             hay_name = food.display_name.lower()
             hay_all = " ".join([hay_name, *(k.lower() for k in food.keywords)])
+            if food is pinned:
+                continue
             if q == food.name.lower():
                 score = 1.0
-            elif all(t in hay_all for t in tokens):
-                score = 0.75 + 0.2 * (sum(t in hay_name for t in tokens) / len(tokens))
+            elif all(w.search(hay_all) for w in words):
+                # bonus when the words are in the food's name rather than only its subtitle or
+                # keywords, so "Apples" beats "Fruit pies (apple, peach, ...)"
+                in_display = sum(bool(w.search(hay_name)) for w in words) / len(words)
+                in_name = sum(bool(w.search(food.name.lower())) for w in words) / len(words)
+                score = 0.75 + 0.15 * in_display + 0.05 * in_name
             else:
                 score = max(
                     0.72 * SequenceMatcher(None, q, food.name.lower()).ratio(),
@@ -199,5 +243,6 @@ class FoodKeeper:
                 )
             if score >= 0.5:
                 results.append((food, round(score, 3)))
-        results.sort(key=lambda x: (-x[1], x[0].id))  # lower ID = USDA's base/most common item
+        # an alias comes first; otherwise lower ID = USDA's base/most common item
+        results.sort(key=lambda x: (x[0] is not pinned, -x[1], x[0].id))
         return results[:limit]

@@ -8,9 +8,9 @@ if not exist venv (echo First run: setting up ^(about a minute^)... & %PY% -m ve
 call venv\Scripts\activate.bat
 pip install -q -r requirements-dev.txt || (echo Install failed. & pause & exit /b 1)
 echo.
-echo   ShelfLife API is running!  Open:  http://127.0.0.1:8000/docs
+echo   ShelfLife API is running!  Open:  http://127.0.0.1:8001/docs
 echo   ^(Leave this window open. Press Ctrl+C to stop.^)
 echo.
-start "" "http://127.0.0.1:8000/docs"
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+start "" "http://127.0.0.1:8001/docs"
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
 pause

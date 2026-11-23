@@ -47,3 +47,16 @@ def test_every_food_has_valid_expiry_response(client):
     for fid in list(main.db().foods)[:]:
         for loc in ("pantry", "refrigerator", "freezer"):
             assert client.get("/expiry", params={"item_id": fid, "location": loc}).status_code == 200
+
+
+# The foods ShelfLife's detector finds, with names that used to match a dish or a different food
+# (apple -> "Fruit pies", corn -> "Corned beef", bell pepper -> "Black pepper", ...).
+@pytest.mark.parametrize("q,expected", [
+    ("apple", "Apples"), ("bananas", "Bananas"), ("lemon", "Citrus fruit"), ("lime", "Citrus fruit"),
+    ("potato", "Potatoes"), ("bell pepper", "Peppers"), ("egg", "Eggs (in shell)"),
+    ("corn", "Corn on the cob"), ("ham", "Ham (fully cooked, slices"), ("bread", "Commercial bread"),
+    ("fish", "Lean fish"), ("strawberry", "Strawberries"), ("green beans", "Beans and peas"),
+    ("mushroom", "Mushrooms"), ("onion", "Onions"), ("cauliflower", "Cauliflower"), ("garlic", "Garlic"),
+])
+def test_detector_food_names(client, q, expected):
+    assert client.get("/search", params={"q": q}).json()["results"][0]["display_name"].startswith(expected)

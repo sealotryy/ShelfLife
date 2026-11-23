@@ -8,8 +8,8 @@ if [ ! -d venv ]; then echo "First run: setting up (about a minute)..."; python3
 source venv/bin/activate
 pip install -q -r requirements-dev.txt || { read -p "Install failed. Press Enter"; exit 1; }
 echo ""
-echo "  ShelfLife API is running!  Open:  http://127.0.0.1:8000/docs"
+echo "  ShelfLife API is running!  Open:  http://127.0.0.1:8001/docs"
 echo "  (Leave this window open. Press Ctrl+C to stop.)"
 echo ""
-( sleep 2; open "http://127.0.0.1:8000/docs" ) &
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+( sleep 2; open "http://127.0.0.1:8001/docs" ) &
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8001

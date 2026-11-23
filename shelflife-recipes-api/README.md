@@ -13,7 +13,7 @@ so nothing needs to download.
 - **Windows:** double-click `start-windows.bat`
   (if a blue "Windows protected your PC" box appears: **More info**, then **Run anyway**)
 
-The first run takes about a minute to set up, then your browser opens **http://127.0.0.1:8000/docs**.
+The first run takes about a minute to set up, then your browser opens **http://127.0.0.1:8001/docs**.
 Leave the black window open while you use the API. Press **Ctrl+C** in it to stop.
 
 You only need Python 3.10+ installed (https://www.python.org/downloads/).
@@ -24,7 +24,7 @@ You only need Python 3.10+ installed (https://www.python.org/downloads/).
 python3 -m venv venv
 source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r requirements-dev.txt
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload --port 8001   # 8000 is the ShelfLife backend
 ```
 
 ## Online version (Render)
@@ -82,13 +82,13 @@ TheMealDB's JSON, unchanged, just pretty-printed. Uses the free test key `1`
 ## Use it from your app
 
 ```js
-const r = await fetch("http://127.0.0.1:8000/expiry?q=eggs&location=refrigerator");
+const r = await fetch("http://127.0.0.1:8001/expiry?q=eggs&location=refrigerator");
 const data = await r.json();   // data.days_left, data.status
 ```
 
 ```python
 import requests
-requests.get("http://127.0.0.1:8000/search", params={"q": "spinach"}).json()
+requests.get("http://127.0.0.1:8001/search", params={"q": "spinach"}).json()
 ```
 
 ## Tests

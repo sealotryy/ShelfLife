@@ -32,22 +32,29 @@ app = FastAPI(
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
-@lru_cache
-def db() -> FoodKeeper:
-    return FoodKeeper.load()
-
-
 @app.exception_handler(mealdb.MealDBError)
 async def mealdb_error(request: Request, exc: Exception):
     return PrettyJSONResponse(status_code=502, content={"error": str(exc), "fix": "TheMealDB is unreachable; try again shortly."})
 
 
-@app.exception_handler(Exception)
+class DataLoadError(RuntimeError):
+    pass
+
+
+@lru_cache
+def db() -> FoodKeeper:
+    try:
+        return FoodKeeper.load()
+    except Exception as e:  # file missing and download failed, or bad JSON
+        raise DataLoadError(f"{type(e).__name__}: {e}") from e
+
+
+@app.exception_handler(DataLoadError)
 async def data_load_error(request: Request, exc: Exception):
     return PrettyJSONResponse(
         status_code=503,
         content={
-            "error": f"{type(exc).__name__}: {exc}",
+            "error": str(exc),
             "fix": "The USDA data could not be loaded. Open "
             "https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json in your browser, save it as "
             f"'foodkeeper.json' into: {DEFAULT_PATH.parent}  then restart the API.",
