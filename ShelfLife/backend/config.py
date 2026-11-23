@@ -15,3 +15,8 @@ BACKEND_DIR = Path(__file__).resolve().parent
 YOLO_MODEL_PATH = str(BACKEND_DIR / os.getenv("YOLO_MODEL_PATH", "models/best.pt"))
 YOLO_CONF = float(os.getenv("YOLO_CONF", "0.25"))   # drop boxes below this confidence (low: the review screen removes extras)
 YOLO_IMGSZ = int(os.getenv("YOLO_IMGSZ", "640"))   # must match training image size (640 for model v8)
+
+# Inventory database (Supabase). Without these the app still runs; /inventory answers 503.
+SUPABASE_URL = os.getenv("SUPABASE_URL", "")
+SUPABASE_KEY = os.getenv("SUPABASE_KEY", "")
+SUPABASE_INVENTORY_TABLE = os.getenv("SUPABASE_INVENTORY_TABLE", "inventory")
