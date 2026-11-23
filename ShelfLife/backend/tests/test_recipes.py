@@ -115,3 +115,11 @@ def test_days_left_uses_the_users_date(fake):
     tomorrow = date.today() + timedelta(days=1)     # e.g. the server is already past midnight UTC
     [r] = recipes.find_recipes(inv, RecipeRequest(count=1, today=tomorrow))
     assert r.why == "Uses up spinach (expires today)."
+
+
+@pytest.mark.parametrize("ingredients,ok", [
+    ([("Mincemeat", "500g"), ("Eggs", "2")], False), ([("Lamb Mince", "500g")], False),
+    ([("Eggs", "2"), ("Tomatoes", "3")], True),
+])
+def test_vegetarian_filter(ingredients, ok):
+    assert recipes.fits_diet(meal("9", "x", "Miscellaneous", ingredients), ["vegetarian"]) is ok
