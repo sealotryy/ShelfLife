@@ -14,10 +14,22 @@ API docs: http://localhost:8000/docs
 
 ## Status
 
-- `POST /scan`: working (food detection + freshness estimates).
-- Inventory database: being rebuilt. The old Supabase layer and the `/inventory` and
-  `/recipes` routes were removed; the Pydantic shapes in `models.py` (`InventoryItem`, etc.)
-  and the Gemini recipe code in `services/recipes.py` are kept for reuse.
+- `POST /scan`: food detection, with a shelf-life estimate for each item.
+- `/inventory`: saved items, in Supabase (`SUPABASE_URL` / `SUPABASE_KEY`; see `routes/inventory.py`).
+- `POST /recipes`: recipe ideas for what's in the inventory, soonest-to-expire first.
+
+## Shelf life and recipes
+
+Both come from `shelflife-recipes-api/` at the repo root, loaded directly (no second server):
+
+- **Shelf life:** USDA FoodKeeper data, the shortest of USDA's "unopened" and "after opening"
+  times for that storage. Where USDA gives no number (milk: "package use-by date"), the table
+  in `services/freshness.py` is used.
+- **Recipes:** real recipes from TheMealDB (free, no key). `services/recipes.py` looks recipes up
+  by the items expiring soonest (and any the user picks), then ranks them by how many inventory
+  items they use. Dietary preferences are checked against each recipe's ingredients.
+
+`RECIPES_API_DIR` points somewhere else if that folder moves.
 
 ## Food detection (`POST /scan`)
 
@@ -25,14 +37,14 @@ API docs: http://localhost:8000/docs
 
 | `DETECTOR` | What it uses | Needs |
 |---|---|---|
-| `yolo` (default) | ShelfLife's own model, 32 food classes | `models/best.pt` (see `models/README.md`) |
+| `yolo` (default) | ShelfLife's own model, 44 food classes | `models/best.pt` (see `models/README.md`) |
 | `gemini` | Gemini Vision, any food | `GEMINI_API_KEY` |
 
 Override per request with `/scan?detector=gemini`. Both return the same item format;
 YOLO items also include `boxes` (corners as 0–1 fractions of the image) for drawing on the photo.
 Without `best.pt`, YOLO scans return HTTP 503 with instructions.
 
-`YOLO_CONF` (default 0.35) is the minimum confidence for a box: raise it if you see
+`YOLO_CONF` (default 0.25) is the minimum confidence for a box: raise it if you see
 false detections, lower it if items are missed.
 
 ## Tests

@@ -33,17 +33,17 @@ export interface InventoryItem extends InventoryItemCreate {
 export interface RecipeRequest {
   priority_item_ids: string[];
   dietary_preferences: string[];
-  max_minutes?: number;
-  servings: number;
   count: number;
 }
 
 export interface Recipe {
   title: string;
-  minutes: number;
-  servings: number;
   uses_from_inventory: string[];
   missing_ingredients: string[];
   steps: string[];
   why: string;
+  image_url?: string | null;
+  source_url?: string | null;
+  category?: string | null;
+  area?: string | null;
 }
