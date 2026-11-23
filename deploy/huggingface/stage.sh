@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Assemble the folder that is uploaded to the Hugging Face Space: this Dockerfile and README plus
-# the backend (with models/best.pt) and the website's source. Secrets (.env), virtualenvs and
+# the backend (with models/best.pt), the website's source and the recipes/USDA code. Secrets (.env), virtualenvs and
 # node_modules are left out.
 #
 #   deploy/huggingface/stage.sh            # -> ../shelflife-space next to the repo
@@ -24,5 +24,7 @@ rsync -a --exclude .env --exclude .venv --exclude __pycache__ --exclude .pytest_
   "$repo/ShelfLife/backend/" "$out/backend/"
 rsync -a --exclude node_modules --exclude dist --exclude .env --exclude '.env.*' \
   "$repo/ShelfLife/frontend/" "$out/frontend/"
+rsync -a --exclude venv --exclude .venv --exclude __pycache__ --exclude .pytest_cache --exclude tests \
+  "$repo/shelflife-recipes-api/" "$out/recipes-api/"
 [ -f "$out/backend/models/best.pt" ] || { echo "backend/models/best.pt is missing" >&2; exit 1; }
 echo "Staged in $out ($(du -sh "$out" | cut -f1))"

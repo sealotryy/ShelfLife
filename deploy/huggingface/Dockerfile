@@ -1,5 +1,6 @@
 # ShelfLife on Hugging Face Spaces: the React website, the FastAPI backend and the YOLO food
-# model in one container. Built from the folder stage.sh assembles (backend/ and frontend/).
+# model in one container. Built from the folder stage.sh assembles (backend/, frontend/ and
+# recipes-api/, the USDA shelf-life data and TheMealDB client).
 
 # 1. Build the website. VITE_API_URL="" makes it call the API on its own address.
 FROM node:22-slim AS web
@@ -19,9 +20,11 @@ COPY backend/requirements.txt backend/requirements-yolo.txt ./
 RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu \
     && pip install --no-cache-dir -r requirements-yolo.txt
 COPY backend/ ./
+COPY recipes-api/ /recipes-api/
 COPY --from=web /web/dist ./web
 
 ENV FRONTEND_DIST=/app/web \
+    RECIPES_API_DIR=/recipes-api \
     DETECTOR=yolo \
     YOLO_CONFIG_DIR=/tmp/Ultralytics \
     PYTHONUNBUFFERED=1
