@@ -35,13 +35,13 @@ export default function InventoryItemCard({ item, onUpdate }: Props) {
           {item.priority ? "Prioritized" : "Use first"}
         </button>
         <button onClick={() => onUpdate(item.id, { status: "consumed" })} className="rounded-lg border px-2 py-1">
-          Consumed
+          Eaten
         </button>
         <button
           onClick={() => onUpdate(item.id, { status: "discarded" })}
           className="rounded-lg border px-2 py-1 text-red-600"
         >
-          Discarded
+          Thrown away
         </button>
       </div>
     </div>

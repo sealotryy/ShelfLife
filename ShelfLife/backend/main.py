@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 
 from config import FRONTEND_ORIGIN
-from routes import scan, inventory, recipes
+from routes import scan, inventory, recipes, shopping
 
 app = FastAPI(title="ShelfLife API", version="0.1.0")
 
@@ -21,6 +21,7 @@ app.add_middleware(
 app.include_router(scan.router)
 app.include_router(inventory.router)
 app.include_router(recipes.router)
+app.include_router(shopping.router)
 
 
 @app.get("/health")
