@@ -20,7 +20,8 @@ def inventory_stats(items: list[InventoryItem], today: date, period_days: int = 
 
     since = today - timedelta(days=period_days)
     # without a finished date (table has no finished_on column yet) every finished item counts
-    in_period = lambda it: not dated or (it.finished_on is not None and since < it.finished_on <= today)
+    # no upper bound: a date a day "ahead" (server clock in another time zone) still counts
+    in_period = lambda it: not dated or (it.finished_on is not None and it.finished_on > since)
     used = [it for it in items if it.status == "consumed" and in_period(it)]
     wasted = [it for it in items if it.status == "discarded" and in_period(it)]
     value = lambda group: round(sum(item_value(it.name, it.category, it.quantity) for it in group), 2)
