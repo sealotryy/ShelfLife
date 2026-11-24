@@ -1,27 +1,41 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import ExpiryWeekChart from "../components/ExpiryWeekChart";
+import FoodSavedPanel from "../components/FoodSavedPanel";
 import InventoryItemCard from "../components/InventoryItemCard";
-import { api } from "../services/api";
+import KitchenSummary from "../components/KitchenSummary";
+import { api, localToday } from "../services/api";
 import { daysLeft } from "../services/freshness";
-import type { InventoryItem } from "../types";
+import type { InventoryItem, InventoryStats } from "../types";
 
 export default function Dashboard() {
   const [items, setItems] = useState<InventoryItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState<InventoryStats | null>(null);
+  const [period, setPeriod] = useState(30);
 
+  const loadStats = (days = period) => api.stats(days).then(setStats).catch(() => setStats(null));
   const load = () => {
     setLoading(true);
     api.listInventory()
       .then(setItems)
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
+    loadStats();
   };
   useEffect(load, []);
 
+  const changePeriod = (days: number) => {
+    setPeriod(days);
+    loadStats(days);
+  };
+
   const handleUpdate = async (id: string, patch: Partial<InventoryItem>) => {
     try {
+      if (patch.status === "consumed" || patch.status === "discarded") patch = { ...patch, finished_on: localToday() };
       const updated = await api.updateItem(id, patch);
+      loadStats();
       setItems((prev) =>
         updated.status === "active"
           ? prev.map((it) => (it.id === id ? updated : it))
@@ -47,6 +61,13 @@ export default function Dashboard() {
         <div className="rounded-xl border border-dashed p-8 text-center">
           <p className="mb-3">Your inventory is empty.</p>
           <Link to="/scan" className="rounded-lg bg-emerald-600 px-4 py-2 text-white">Scan groceries</Link>
+        </div>
+      )}
+      {stats && items.length > 0 && <KitchenSummary stats={stats} />}
+      {stats && (items.length > 0 || stats.used + stats.wasted > 0) && (
+        <div className="grid gap-4 md:grid-cols-2">
+          <ExpiryWeekChart week={stats.expiring_week} />
+          <FoodSavedPanel stats={stats} period={period} onPeriod={changePeriod} />
         </div>
       )}
       {useSoon.length > 0 && (

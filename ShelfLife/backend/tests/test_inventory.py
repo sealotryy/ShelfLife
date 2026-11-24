@@ -16,6 +16,9 @@ class FakeQuery:
         self.filters.append((column, value))
         return self
 
+    def order(self, _column):
+        return self
+
     def execute(self):
         return self.table.run(self)
 
@@ -50,7 +53,7 @@ class FakeTable:
                                 "details": None, "hint": None})
 
     def run(self, q):
-        match = lambda r: all(str(r.get(c)) == v for c, v in q.filters)
+        match = lambda r: all(str(r.get(c)) == str(v) for c, v in q.filters)
         if q.op == "select":
             return FakeResult([dict(r) for r in self.rows])
         if q.op == "insert":
@@ -79,7 +82,7 @@ def db(monkeypatch):
     def use(columns):
         fake = FakeTable(columns)
         monkeypatch.setattr(inventory, "table", lambda: fake)
-        monkeypatch.setattr(inventory, "_optional_columns_supported", True)
+        monkeypatch.setattr(inventory, "_missing_columns", set())
         return fake
     return use
 
@@ -143,3 +146,35 @@ def test_errors(client, db):
     item = client.post("/inventory", json=SCAN[1]).json()
     assert client.patch(f"/inventory/{item['id']}", json={}).status_code == 400
     assert client.delete(f"/inventory/{item['id']}").json() == {"ok": True}
+
+
+def test_missing_one_column_keeps_the_others(client, db):
+    fake = db(CORE + ["category", "unit", "purchased_on", "priority"])   # no finished_on yet
+    item = client.post("/inventory", json=SCAN[0]).json()
+    r = client.patch(f"/inventory/{item['id']}", json={"status": "consumed", "finished_on": "2026-11-20"})
+    assert r.status_code == 200 and r.json()["status"] == "consumed"
+    other = client.post("/inventory", json=SCAN[1]).json()
+    assert client.patch(f"/inventory/{other['id']}", json={"priority": True}).json()["priority"] is True
+    assert inventory._missing_columns == {"finished_on"} and fake.rows[1]["category"] == "dairy"
+
+
+def test_finishing_records_the_date_and_stats(client, db):
+    db(CORE + list(inventory.OPTIONAL_COLUMNS))
+    a, b, c = client.post("/inventory/confirm", json=[
+        {**SCAN[0], "quantity": 2},                        # 2 bell peppers
+        SCAN[1],                                           # milk
+        {"name": "spinach", "quantity": 1, "expires_on": "2026-11-21"},
+    ]).json()
+    client.patch(f"/inventory/{a['id']}", json={"status": "consumed", "finished_on": "2026-11-20"})
+    r = client.patch(f"/inventory/{b['id']}", json={"status": "discarded"})
+    assert r.json()["finished_on"] is not None                         # defaults to today
+    client.patch(f"/inventory/{b['id']}", json={"status": "discarded", "finished_on": "2026-11-21"})
+    s = client.get("/inventory/stats", params={"today": "2026-11-22"}).json()
+    assert (s["in_kitchen"], s["past_date"], s["used"], s["wasted"]) == (1, 1, 1, 1)
+    assert s["used_value"] == 2.6 and s["wasted_value"] == 4.0 and s["waste_rate"] == 0.5
+    assert s["top_wasted"] == ["milk"] and len(s["expiring_week"]) == 7 and s["dated"] is True
+    s = client.get("/inventory/stats", params={"today": "2026-11-22", "days": 2}).json()
+    assert (s["used"], s["wasted"]) == (0, 1)                          # bell peppers were 2 days ago
+    # the server's clock can be a day ahead of the user's (UTC): still counted
+    s = client.get("/inventory/stats", params={"today": "2026-11-20", "days": 7}).json()
+    assert (s["used"], s["wasted"]) == (1, 1)

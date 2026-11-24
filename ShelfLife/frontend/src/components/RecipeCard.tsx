@@ -1,6 +1,19 @@
+import { useState } from "react";
+import { api } from "../services/api";
 import type { Recipe } from "../types";
 
 export default function RecipeCard({ recipe }: { recipe: Recipe }) {
+  const [added, setAdded] = useState<"idle" | "busy" | "done" | "error">("idle");
+  const toBuy = recipe.missing_items ?? recipe.missing_ingredients.map((name) => ({ name, amount: "" }));
+  const addToList = async () => {
+    setAdded("busy");
+    try {
+      await api.addToShopping(toBuy.map((i) => ({ ...i, recipe: recipe.title })));
+      setAdded("done");
+    } catch {
+      setAdded("error");
+    }
+  };
   const tags = [recipe.area, recipe.category].filter(Boolean).join(" · ");
   return (
     <article className="overflow-hidden rounded-xl border bg-white shadow-sm">
@@ -24,6 +37,13 @@ export default function RecipeCard({ recipe }: { recipe: Recipe }) {
           <p className="text-sm">
             <b>You'll need ({recipe.missing_ingredients.length}):</b> {recipe.missing_ingredients.join(", ")}
           </p>
+        )}
+        {toBuy.length > 0 && (
+          <button onClick={addToList} disabled={added === "busy" || added === "done"}
+            className={`mt-2 rounded-lg border px-3 py-1 text-sm ${added === "done" ? "border-emerald-600 text-emerald-700" : ""}`}>
+            {added === "done" ? "Added to shopping list ✓" : added === "error" ? "Couldn't add. Try again"
+              : `Add ${toBuy.length} to shopping list`}
+          </button>
         )}
         <details className="mt-3 text-sm">
           <summary className="cursor-pointer font-medium text-emerald-700">
