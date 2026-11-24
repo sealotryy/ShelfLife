@@ -59,12 +59,38 @@ class InventoryItemUpdate(BaseModel):
     expires_on: Optional[date] = None
     priority: Optional[bool] = None
     status: Optional[Status] = None
+    finished_on: Optional[date] = None     # when it was eaten / thrown away (defaults to today)
 
 
 class InventoryItem(InventoryItemCreate):
     id: str
     status: Status = "active"
     image_url: Optional[str] = None
+    finished_on: Optional[date] = None
+
+
+class DayCount(BaseModel):
+    date: date
+    count: int
+    names: list[str] = []
+
+
+class InventoryStats(BaseModel):
+    """The dashboard's numbers. Money values are rough US grocery prices (services/prices.py)."""
+    today: date
+    in_kitchen: int                 # active items
+    use_soon: int                   # active, expiring within 2 days (or marked "use first")
+    past_date: int                  # active, past their estimated date
+    no_date: int
+    expiring_week: list[DayCount]   # active items by expiry date, today .. today+6
+    period_days: int
+    dated: bool                     # False: the table has no finished_on, so used/wasted are all-time
+    used: int                       # items eaten in the period
+    wasted: int                     # items thrown away in the period
+    used_value: float
+    wasted_value: float
+    waste_rate: float               # wasted / (used + wasted), 0..1
+    top_wasted: list[str]           # foods thrown away most often
 
 
 class RecipeRequest(BaseModel):
@@ -79,6 +105,7 @@ class Recipe(BaseModel):
     title: str
     uses_from_inventory: list[str]
     missing_ingredients: list[str]
+    missing_items: list["Ingredient"] = []   # the same, split into name and amount
     steps: list[str]
     why: str = ""
     image_url: Optional[str] = None
@@ -87,3 +114,33 @@ class Recipe(BaseModel):
     area: Optional[str] = None
     ingredient_count: int = 0
     familiar: bool = False          # an everyday dish (see services/recipes.familiarity)
+
+
+class Ingredient(BaseModel):
+    name: str
+    amount: str = ""
+
+
+class ShoppingItemCreate(BaseModel):
+    name: str = Field(min_length=1)
+    amount: str = ""
+    recipe: Optional[str] = None       # the recipe it was added from, if any
+
+
+class ShoppingItemUpdate(BaseModel):
+    name: Optional[str] = None
+    amount: Optional[str] = None
+    checked: Optional[bool] = None
+
+
+class ShoppingItem(ShoppingItemCreate):
+    id: str
+    checked: bool = False
+
+
+class StockResult(BaseModel):
+    added: list[InventoryItem]         # bought items that are foods the app knows, now in inventory
+    cleared: int                       # checked items removed from the list
+
+
+Recipe.model_rebuild()

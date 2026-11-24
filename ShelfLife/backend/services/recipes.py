@@ -14,7 +14,7 @@ import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
-from models import InventoryItem, Recipe, RecipeRequest
+from models import Ingredient, InventoryItem, Recipe, RecipeRequest
 from services.usda import mealdb
 
 # Our detector's food names -> TheMealDB ingredient names to search by (filter.php needs exact names)
@@ -265,6 +265,8 @@ def find_recipes(items: list[InventoryItem], req: RecipeRequest) -> list[Recipe]
             title=meal["strMeal"],
             uses_from_inventory=[u["name"] for u in used],
             missing_ingredients=missing,
+            missing_items=[Ingredient(name=n, amount=m) for n, m in ingredients
+                           if n.lower() not in STAPLES and not any(uses_item(n, u["name"]) for u in used)],
             steps=steps,
             why=_why(used),
             image_url=meal.get("strMealThumb"),

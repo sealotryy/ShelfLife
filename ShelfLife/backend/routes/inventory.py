@@ -9,34 +9,42 @@ translates to the Supabase table's columns:
     storage        storage_type
     expires_on     estimated_freshness_date
     status         status          ("active" is stored as "available")
-    category, unit, purchased_on, priority   same names, saved only if the table has those columns
+    category, unit, purchased_on, priority, finished_on
+                   same names, saved only if the table has those columns
 
-If the table lacks the optional columns, items still save; category and unit are then worked out from
-the food name, and "use first" (priority) can't be saved. To add them in Supabase (SQL editor):
+If the table lacks an optional column, items still save without it: category and unit are then
+worked out from the food name, "use first" (priority) can't be saved, and without finished_on the
+"food saved" stats can't tell which month an item was used. To add them in Supabase (SQL editor):
 
     alter table inventory
       add column if not exists category text default 'other',
       add column if not exists unit text default 'item',
       add column if not exists purchased_on date,
-      add column if not exists priority boolean default false;
+      add column if not exists priority boolean default false,
+      add column if not exists finished_on date;
 
 Without SUPABASE_URL / SUPABASE_KEY the rest of the app runs normally and these routes answer 503.
 """
+import re
+from datetime import date
 from functools import lru_cache
-from typing import Any
+from typing import Any, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException
 
 import config
-from models import InventoryItem, InventoryItemCreate, InventoryItemUpdate
+from models import InventoryItem, InventoryItemCreate, InventoryItemUpdate, InventoryStats
 from services.detector import CLASS_INFO
+from services.stats import inventory_stats
 
 router = APIRouter(prefix="/inventory", tags=["inventory"])
 
-OPTIONAL_COLUMNS = ("category", "unit", "purchased_on", "priority")
-_optional_columns_supported = True   # flips to False the first time the table rejects one
+OPTIONAL_COLUMNS = ("category", "unit", "purchased_on", "priority", "finished_on")
+_missing_columns: set[str] = set()   # optional columns the table turned out not to have
 _DEFAULTS_BY_NAME = {name: (category, unit) for name, category, unit in CLASS_INFO.values()}
+NEEDS_COLUMN = ("This change needs a column the inventory table doesn't have yet "
+                "(routes/inventory.py has the SQL to add it)")
 
 
 @lru_cache
@@ -48,8 +56,8 @@ def get_client():
     return create_client(config.SUPABASE_URL, config.SUPABASE_KEY)
 
 
-def table():
-    return get_client().table(config.SUPABASE_INVENTORY_TABLE)
+def table(name: Optional[str] = None):
+    return get_client().table(name or config.SUPABASE_INVENTORY_TABLE)
 
 
 # ---- translation between the website and the table -------------------------------------------
@@ -80,36 +88,35 @@ def from_row(row: dict[str, Any]) -> InventoryItem:
         expires_on=row.get("estimated_freshness_date"),
         priority=bool(row.get("priority")),
         status=status if status in ("consumed", "discarded") else "active",
+        finished_on=row.get("finished_on"),
     )
 
 
-def _strip_optional(row: dict[str, Any]) -> dict[str, Any]:
-    return {k: v for k, v in row.items() if k not in OPTIONAL_COLUMNS}
+def _missing_column(e) -> Optional[str]:
+    """The optional column a PostgREST 'unknown column' error (PGRST204) is about, if any."""
+    if e.code != "PGRST204":
+        return None
+    m = re.search(r"'(\w+)' column", e.message or "")
+    return m.group(1) if m and m.group(1) in OPTIONAL_COLUMNS else None
 
 
 def _write(build, payload):
-    """Run an insert/update; if the table lacks an optional column, retry once without them."""
-    global _optional_columns_supported
+    """Run an insert/update. If the table lacks an optional column, remember that and retry
+    without it (one column at a time, so the columns it does have keep being saved)."""
     from postgrest.exceptions import APIError
     many = isinstance(payload, list)
     rows = payload if many else [payload]
-    if not _optional_columns_supported:
-        rows = [_strip_optional(r) for r in rows]
+    while True:
+        rows = [{k: v for k, v in r.items() if k not in _missing_columns} for r in rows]
         if not all(rows):
-            raise HTTPException(400, "This change needs a column the inventory table doesn't have yet "
-                                     "(routes/inventory.py has the SQL to add it)")
-    try:
-        return build(rows if many else rows[0]).execute()
-    except APIError as e:
-        unknown_column = e.code == "PGRST204"
-        if not (unknown_column and any(k in r for r in rows for k in OPTIONAL_COLUMNS)):
-            raise HTTPException(502, f"Inventory database error: {e.message}") from e
-        _optional_columns_supported = False
-        stripped = [_strip_optional(r) for r in rows]
-        if not all(stripped):
-            raise HTTPException(400, "This change needs a column the inventory table doesn't have yet "
-                                     "(routes/inventory.py has the SQL to add it)") from e
-        return build(stripped if many else stripped[0]).execute()
+            raise HTTPException(400, NEEDS_COLUMN)
+        try:
+            return build(rows if many else rows[0]).execute()
+        except APIError as e:
+            column = _missing_column(e)
+            if column is None or column in _missing_columns:
+                raise HTTPException(502, f"Inventory database error: {e.message}") from e
+            _missing_columns.add(column)
 
 
 def _read(query):
@@ -120,13 +127,25 @@ def _read(query):
         raise HTTPException(502, f"Inventory database error: {e.message}") from e
 
 
+def all_items() -> list[InventoryItem]:
+    """Every row, including eaten and thrown-away items."""
+    return [from_row(r) for r in _read(table().select("*")).data]
+
+
 # ---- routes -----------------------------------------------------------------------------------
 
 @router.get("", response_model=list[InventoryItem])
 def list_inventory():
     """Items still in the fridge (eaten or thrown-away items are hidden)."""
-    items = [from_row(r) for r in _read(table().select("*")).data]
-    return [it for it in items if it.status == "active"]
+    return [it for it in all_items() if it.status == "active"]
+
+
+@router.get("/stats", response_model=InventoryStats)
+def stats(today: Optional[date] = None, days: int = 30):
+    """What's in the kitchen now, and food used vs thrown away over the last `days` days.
+    `today` is the user's date (the server may be in another time zone)."""
+    return inventory_stats(all_items(), today or date.today(), days,
+                           dated="finished_on" not in _missing_columns)
 
 
 @router.post("", response_model=InventoryItem, status_code=201)
@@ -150,6 +169,10 @@ def update_item(item_id: UUID, patch: InventoryItemUpdate):
     fields = patch.model_dump(mode="json", exclude_unset=True, exclude_none=True)
     if not fields:
         raise HTTPException(400, "No fields provided to update")
+    if fields.get("status") in ("consumed", "discarded"):
+        fields.setdefault("finished_on", date.today().isoformat())   # the website sends its own date
+    elif fields.get("status") == "active":
+        fields["finished_on"] = None                                  # put back: not finished
     res = _write(lambda row: table().update(row).eq("id", str(item_id)), to_row(fields))
     if not res.data:
         raise HTTPException(404, "Inventory item not found")

@@ -28,6 +28,43 @@ export interface InventoryItem extends InventoryItemCreate {
   status: Status;
   priority: boolean;
   image_url?: string | null;
+  finished_on?: string | null;
+}
+
+export interface DayCount {
+  date: string;
+  count: number;
+  names: string[];
+}
+
+export interface InventoryStats {
+  today: string;
+  in_kitchen: number;
+  use_soon: number;
+  past_date: number;
+  no_date: number;
+  expiring_week: DayCount[];
+  period_days: number;
+  dated: boolean;
+  used: number;
+  wasted: number;
+  used_value: number;
+  wasted_value: number;
+  waste_rate: number;
+  top_wasted: string[];
+}
+
+export interface Ingredient {
+  name: string;
+  amount: string;
+}
+
+export interface ShoppingItem {
+  id: string;
+  name: string;
+  amount: string;
+  recipe?: string | null;
+  checked: boolean;
 }
 
 export type RecipeSort = "best_match" | "familiar" | "fewest_to_buy" | "quickest" | "uses_most";
@@ -44,6 +81,7 @@ export interface Recipe {
   title: string;
   uses_from_inventory: string[];
   missing_ingredients: string[];
+  missing_items?: Ingredient[];
   steps: string[];
   why: string;
   image_url?: string | null;

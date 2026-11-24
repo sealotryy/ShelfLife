@@ -20,6 +20,7 @@ YOLO_IMGSZ = int(os.getenv("YOLO_IMGSZ", "640"))   # must match training image s
 SUPABASE_URL = os.getenv("SUPABASE_URL", "")
 SUPABASE_KEY = os.getenv("SUPABASE_KEY", "")
 SUPABASE_INVENTORY_TABLE = os.getenv("SUPABASE_INVENTORY_TABLE", "inventory")
+SUPABASE_SHOPPING_TABLE = os.getenv("SUPABASE_SHOPPING_TABLE", "shopping_list")
 
 # The recipes + USDA shelf-life code (shelflife-recipes-api/ at the repo root). The backend loads it
 # directly, so it doesn't need running as a separate server. Without it, /recipes answers 503 and

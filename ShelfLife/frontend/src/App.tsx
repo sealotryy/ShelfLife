@@ -2,6 +2,7 @@ import { NavLink, Route, Routes } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import Scan from "./pages/Scan";
 import Recipes from "./pages/Recipes";
+import Shopping from "./pages/Shopping";
 
 const link = ({ isActive }: { isActive: boolean }) =>
   `px-3 py-2 rounded-lg text-sm font-medium ${
@@ -12,12 +13,13 @@ export default function App() {
   return (
     <div className="min-h-screen text-slate-900">
       <header className="border-b bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between p-4">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 p-4">
           <h1 className="text-xl font-bold text-emerald-700">ShelfLife</h1>
-          <nav className="flex gap-2">
+          <nav className="flex flex-wrap gap-1 sm:gap-2">
             <NavLink to="/" end className={link}>Inventory</NavLink>
             <NavLink to="/scan" className={link}>Scan</NavLink>
             <NavLink to="/recipes" className={link}>Recipes</NavLink>
+            <NavLink to="/shopping" className={link}>Shopping</NavLink>
           </nav>
         </div>
       </header>
@@ -26,6 +28,7 @@ export default function App() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/scan" element={<Scan />} />
           <Route path="/recipes" element={<Recipes />} />
+          <Route path="/shopping" element={<Shopping />} />
         </Routes>
       </main>
       <footer className="mx-auto max-w-5xl p-4 text-xs text-slate-500">

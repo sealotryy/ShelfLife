@@ -1,6 +1,10 @@
 import type {
-  InventoryItem, InventoryItemCreate, Recipe, RecipeRequest, ScanResult,
+  Ingredient, InventoryItem, InventoryItemCreate, InventoryStats, Recipe, RecipeRequest, ScanResult,
+  ShoppingItem,
 } from "../types";
+
+/** Today as YYYY-MM-DD in the user's time zone (the server may be in another one). */
+export const localToday = () => new Date().toLocaleDateString("en-CA");
 
 const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
@@ -35,5 +39,16 @@ export const api = {
   updateItem: (id: string, patch: Partial<InventoryItem>) =>
     request<InventoryItem>(`/inventory/${id}`, json("PATCH", patch)),
   deleteItem: (id: string) => request<{ ok: boolean }>(`/inventory/${id}`, { method: "DELETE" }),
+  stats: (days = 30) => request<InventoryStats>(`/inventory/stats?today=${localToday()}&days=${days}`),
   recipes: (req: RecipeRequest) => request<Recipe[]>("/recipes", json("POST", req)),
+
+  shoppingList: () => request<ShoppingItem[]>("/shopping"),
+  addToShopping: (items: (Ingredient & { recipe?: string })[]) =>
+    request<ShoppingItem[]>("/shopping", json("POST", items)),
+  updateShopping: (id: string, patch: Partial<ShoppingItem>) =>
+    request<ShoppingItem>(`/shopping/${id}`, json("PATCH", patch)),
+  deleteShopping: (id: string) => request<{ ok: boolean }>(`/shopping/${id}`, { method: "DELETE" }),
+  clearChecked: () => request<{ cleared: number }>("/shopping/clear-checked", { method: "POST" }),
+  stockBought: () =>
+    request<{ added: InventoryItem[]; cleared: number }>(`/shopping/stock?today=${localToday()}`, { method: "POST" }),
 };
