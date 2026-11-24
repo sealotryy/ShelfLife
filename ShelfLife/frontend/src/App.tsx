@@ -19,7 +19,7 @@ export default function App() {
             <NavLink to="/" end className={link}>Inventory</NavLink>
             <NavLink to="/scan" className={link}>Scan</NavLink>
             <NavLink to="/recipes" className={link}>Recipes</NavLink>
-            <NavLink to="/shopping" className={link}>Shopping</NavLink>
+            <NavLink to="/shopping-list" className={link}>Shopping</NavLink>
           </nav>
         </div>
       </header>
@@ -28,7 +28,8 @@ export default function App() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/scan" element={<Scan />} />
           <Route path="/recipes" element={<Recipes />} />
-          <Route path="/shopping" element={<Shopping />} />
+          {/* not "/shopping": in the one-server app that path is the API */}
+          <Route path="/shopping-list" element={<Shopping />} />
         </Routes>
       </main>
       <footer className="mx-auto max-w-5xl p-4 text-xs text-slate-500">
