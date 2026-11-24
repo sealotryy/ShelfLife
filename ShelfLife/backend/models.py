@@ -70,7 +70,8 @@ class InventoryItem(InventoryItemCreate):
 class RecipeRequest(BaseModel):
     priority_item_ids: list[str] = []      # inventory ids to feature (besides "use first" items)
     dietary_preferences: list[str] = []    # vegetarian, vegan, gluten-free, dairy-free, high-protein
-    count: int = Field(3, ge=1, le=10)
+    count: int = Field(12, ge=1, le=30)
+    sort: Literal["best_match", "familiar", "fewest_to_buy", "quickest", "uses_most"] = "best_match"
     today: Optional[date] = None           # the user's date (the server may be in another time zone)
 
 
@@ -84,3 +85,5 @@ class Recipe(BaseModel):
     source_url: Optional[str] = None
     category: Optional[str] = None
     area: Optional[str] = None
+    ingredient_count: int = 0
+    familiar: bool = False          # an everyday dish (see services/recipes.familiarity)

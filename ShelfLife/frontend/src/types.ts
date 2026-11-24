@@ -30,9 +30,12 @@ export interface InventoryItem extends InventoryItemCreate {
   image_url?: string | null;
 }
 
+export type RecipeSort = "best_match" | "familiar" | "fewest_to_buy" | "quickest" | "uses_most";
+
 export interface RecipeRequest {
   priority_item_ids: string[];
   dietary_preferences: string[];
+  sort?: RecipeSort;
   count: number;
   today?: string;
 }
@@ -47,4 +50,6 @@ export interface Recipe {
   source_url?: string | null;
   category?: string | null;
   area?: string | null;
+  ingredient_count?: number;
+  familiar?: boolean;
 }

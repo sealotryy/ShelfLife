@@ -123,3 +123,23 @@ def test_days_left_uses_the_users_date(fake):
 ])
 def test_vegetarian_filter(ingredients, ok):
     assert recipes.fits_diet(meal("9", "x", "Miscellaneous", ingredients), ["vegetarian"]) is ok
+
+
+def test_familiarity_and_minutes():
+    everyday = meal("20", "Spaghetti Bolognese", "Beef", [("Spaghetti", "1")] * 6)
+    everyday["strArea"] = "Italian"
+    unusual = meal("21", "Mbuzi Choma", "Goat", [("Goat Meat", "1")] * 14)
+    unusual["strArea"] = "Kenyan"
+    assert recipes.familiarity(everyday) >= 4 > recipes.familiarity(unusual)
+    slow = meal("22", "x", "Beef", [("Beef", "1")], "Brown for 10 minutes. Simmer for 1-2 hours.")
+    assert recipes.estimated_minutes(slow) == 10 + 60 + 2
+
+
+def test_sorts(fake):
+    inv = [item("spinach", 1), item("egg", 20), item("eggplant", 9), item("bell pepper", 9), item("chicken", 9),
+           item("tomato", 9)]
+    order = lambda sort: [r.title for r in recipes.find_recipes(inv, RecipeRequest(sort=sort))]
+    assert order("fewest_to_buy")[0] == "Ratatouille"          # nothing to buy
+    assert order("uses_most")[0] == "Spinach Omelette"         # spinach (urgent) + egg
+    assert set(order("familiar")) == set(order("quickest")) == {"Spinach Omelette", "Chicken Stir Fry", "Ratatouille"}
+    assert len(recipes.find_recipes(inv, RecipeRequest())) == 3   # default count 12: all that match
