@@ -175,3 +175,6 @@ def test_finishing_records_the_date_and_stats(client, db):
     assert s["top_wasted"] == ["milk"] and len(s["expiring_week"]) == 7 and s["dated"] is True
     s = client.get("/inventory/stats", params={"today": "2026-11-22", "days": 2}).json()
     assert (s["used"], s["wasted"]) == (0, 1)                          # bell peppers were 2 days ago
+    # the server's clock can be a day ahead of the user's (UTC): still counted
+    s = client.get("/inventory/stats", params={"today": "2026-11-20", "days": 7}).json()
+    assert (s["used"], s["wasted"]) == (1, 1)
