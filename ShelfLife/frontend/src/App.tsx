@@ -1,8 +1,9 @@
-import { NavLink, Route, Routes } from "react-router-dom";
+import { NavLink, Route, Routes, useLocation } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import Scan from "./pages/Scan";
 import Recipes from "./pages/Recipes";
 import Shopping from "./pages/Shopping";
+import { useSwipeNavigation } from "./swipe";
 
 const link = ({ isActive }: { isActive: boolean }) =>
   `px-3 py-2 rounded-lg text-sm font-medium ${
@@ -10,6 +11,8 @@ const link = ({ isActive }: { isActive: boolean }) =>
   }`;
 
 export default function App() {
+  const from = useSwipeNavigation();   // on phones, swipe left/right to change page
+  const { pathname } = useLocation();
   return (
     <div className="min-h-screen text-slate-900">
       <header className="border-b bg-white">
@@ -23,7 +26,7 @@ export default function App() {
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl p-4">
+      <main key={pathname} className={`mx-auto max-w-5xl p-4 ${from ? `page-from-${from}` : ""}`}>
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/scan" element={<Scan />} />
