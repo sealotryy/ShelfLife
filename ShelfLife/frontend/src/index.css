@@ -1,1 +1,12 @@
 @import "tailwindcss";
+
+/* Page change: the new page slides in from the side it came from (see swipe.ts). */
+@keyframes slide-from-right { from { opacity: 0; transform: translateX(24px); } }
+@keyframes slide-from-left { from { opacity: 0; transform: translateX(-24px); } }
+.page-from-right { animation: slide-from-right 0.2s ease-out; }
+.page-from-left { animation: slide-from-left 0.2s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .page-from-right, .page-from-left { animation: none; }
+}
+/* the page slides sideways; don't let it make the window scroll sideways */
+html, body { overflow-x: clip; }

@@ -4,6 +4,7 @@ import AddMissedItem from "../components/AddMissedItem";
 import ScanPhoto from "../components/ScanPhoto";
 import ScanReviewTable from "../components/ScanReviewTable";
 import { api } from "../services/api";
+import { useSwipeLock } from "../swipe";
 import type { ScanResult } from "../types";
 
 const MAX_SIDE = 1600;   // the detector works at 640px; phone photos are ~4000px and 3-5 MB
@@ -33,6 +34,7 @@ export default function Scan() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  useSwipeLock(busy || items.length > 0);   // don't lose a scan to a stray swipe
 
   const onFile = async (file?: File) => {
     if (!file) return;
