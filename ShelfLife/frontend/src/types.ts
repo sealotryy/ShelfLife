@@ -1,6 +1,11 @@
 export type Storage = "fridge" | "freezer" | "pantry";
 export type Status = "active" | "consumed" | "discarded";
 
+export interface Box {
+  x1: number; y1: number; x2: number; y2: number; // 0-1 fractions of the photo
+  confidence: number;
+}
+
 export interface ScanResult {
   name: string;
   category: string;
@@ -10,6 +15,7 @@ export interface ScanResult {
   storage: Storage;
   estimated_expiration: string; // YYYY-MM-DD
   shelf_life_days: number;
+  boxes?: Box[];   // where the model saw it; empty for items added by hand
 }
 
 export interface InventoryItemCreate {

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import AddMissedItem from "../components/AddMissedItem";
+import ScanPhoto from "../components/ScanPhoto";
 import ScanReviewTable from "../components/ScanReviewTable";
 import { api } from "../services/api";
 import type { ScanResult } from "../types";
@@ -27,6 +29,7 @@ async function shrink(file: File): Promise<File> {
 export default function Scan() {
   const [preview, setPreview] = useState<string | null>(null);
   const [items, setItems] = useState<ScanResult[]>([]);
+  const [scanned, setScanned] = useState(false);   // a scan finished: show the review, even if empty
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
@@ -35,12 +38,13 @@ export default function Scan() {
     if (!file) return;
     setPreview(URL.createObjectURL(file));
     setItems([]);
+    setScanned(false);
     setError(null);
     setBusy(true);
     try {
       const res = await api.scan(await shrink(file));
       setItems(res.items);
-      if (res.items.length === 0) setError("No food detected. Try a clearer photo.");
+      setScanned(true);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -76,7 +80,7 @@ export default function Scan() {
   return (
     <div className="space-y-4">
       <h2 className="text-lg font-semibold">Scan groceries or your fridge</h2>
-      {preview && <img src={preview} alt="Your photo" className="mx-auto max-h-64 rounded-lg" />}
+      {preview && <ScanPhoto src={preview} items={items} />}
       <div className="grid grid-cols-2 gap-3">
         {/* capture opens the camera straight away on phones; the second button opens the photo library */}
         <label className={`flex cursor-pointer flex-col items-center gap-1 rounded-xl bg-emerald-600 p-4 text-center
@@ -95,15 +99,20 @@ export default function Scan() {
       {busy && (
         <p className="flex items-center gap-2 text-sm text-slate-600" role="status">
           <span className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
-          {items.length ? "Saving..." : "Finding food in your photo... the first scan can take about 20 seconds."}
+          {scanned ? "Saving..." : "Finding food in your photo... the first scan can take about 20 seconds."}
         </p>
       )}
       {error && <p className="rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      {items.length > 0 && (
+      {scanned && (
         <div className="space-y-3 rounded-xl border bg-white p-3 md:p-4">
-          <p className="text-sm text-slate-600">Check what we found. Edit anything that's wrong, then save.</p>
+          <p className="text-sm text-slate-600">
+            {items.length
+              ? "Check what we found. Edit anything that's wrong, add anything we missed, then save."
+              : "We didn't recognise any food in this photo. Add what's in it below, or try a clearer photo."}
+          </p>
           <ScanReviewTable items={items} onChange={setItems} />
-          <button onClick={confirm} disabled={busy}
+          <AddMissedItem onAdd={(it) => setItems([...items, it])} />
+          <button onClick={confirm} disabled={busy || items.length === 0}
             className="w-full rounded-lg bg-emerald-600 px-4 py-3 font-medium text-white disabled:opacity-50 md:w-auto md:py-2">
             Add {items.length} {items.length === 1 ? "item" : "items"} to inventory
           </button>

@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Optional
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
@@ -6,7 +7,7 @@ from fastapi.concurrency import run_in_threadpool
 from config import DETECTOR
 from models import ScanResult
 from services.detection import Detector, detect
-from services.detector import ModelNotAvailable
+from services.detector import CLASS_INFO, ModelNotAvailable
 from services.freshness import default_storage, estimate_expiration, estimate_shelf_life_days
 
 router = APIRouter(prefix="/scan", tags=["scan"])
@@ -49,3 +50,24 @@ async def scan_image(file: UploadFile = File(...),
         ))
 
     return {"items": [r.model_dump(mode="json") for r in results], "detector": used}
+
+
+@router.get("/foods", response_model=list[str])
+def foods():
+    """The foods the detector knows, for suggestions when adding something it missed."""
+    return sorted({name for name, _, _ in CLASS_INFO.values()})
+
+
+@router.get("/estimate", response_model=ScanResult)
+def estimate(name: str, today: Optional[date] = None):
+    """Storage and estimated expiry for a food the user adds by hand during review
+    (one the photo scan missed). `today` is the user's date; the server may be in UTC."""
+    from routes.shopping import known_food   # 'cherry tomatoes' -> tomato; None for unknown foods
+    typed = name.strip()
+    if not typed:
+        raise HTTPException(400, "Name is required")
+    food, category, unit = known_food(typed) or (typed.lower(), "other", "item")
+    storage = default_storage(category, food)
+    return ScanResult(name=typed, category=category, unit=unit, confidence=1, storage=storage,
+                      shelf_life_days=estimate_shelf_life_days(food, category, storage),
+                      estimated_expiration=estimate_expiration(food, category, storage, today))
