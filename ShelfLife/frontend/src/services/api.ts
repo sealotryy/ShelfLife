@@ -32,6 +32,9 @@ export const api = {
       body: form,
     });
   },
+  knownFoods: () => request<string[]>("/scan/foods"),
+  estimate: (name: string) =>
+    request<ScanResult>(`/scan/estimate?name=${encodeURIComponent(name)}&today=${localToday()}`),
   listInventory: () => request<InventoryItem[]>("/inventory"),
   addItem: (item: InventoryItemCreate) => request<InventoryItem>("/inventory", json("POST", item)),
   confirmScan: (items: InventoryItemCreate[]) =>

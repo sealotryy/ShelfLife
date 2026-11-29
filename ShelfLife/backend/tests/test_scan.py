@@ -56,3 +56,17 @@ def test_scan_without_model_returns_503(client, jpeg_bytes, monkeypatch, tmp_pat
 def test_scan_rejects_non_images(client):
     r = client.post("/scan", files={"file": ("f.txt", b"hi", "text/plain")})
     assert r.status_code == 400
+
+
+def test_foods_lists_what_the_detector_knows(client):
+    names = client.get("/scan/foods").json()
+    assert "apple" in names and "bell pepper" in names and names == sorted(names)
+
+
+def test_estimate_for_an_item_the_scan_missed(client):
+    r = client.get("/scan/estimate", params={"name": "Cherry Tomatoes", "today": "2026-11-28"}).json()
+    assert r["name"] == "Cherry Tomatoes" and r["category"] == "produce" and r["confidence"] == 1
+    assert r["estimated_expiration"] > "2026-11-28" and r["shelf_life_days"] > 0
+    other = client.get("/scan/estimate", params={"name": "kimchi", "today": "2026-11-28"}).json()
+    assert other["category"] == "other" and other["unit"] == "item"
+    assert client.get("/scan/estimate", params={"name": "  "}).status_code == 400
