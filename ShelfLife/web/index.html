@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShelfLife</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23366b3f'/%3E%3Cpath d='M5.5 18.5C3.5 9.5 10 3.5 21 3c.5 11-6 17.5-15.5 15.5zM6 18L16.5 7.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Alfa+Slab+One&family=Karla:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="config.js"></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<div class="page">
+  <header class="plank">
+    <div class="plank-in">
+      <a href="#/inventory" class="brand">
+        <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 18.5C3.5 9.5 10 3.5 21 3c.5 11-6 17.5-15.5 15.5z"></path><path d="M6 18L16.5 7.5"></path><path d="M5.5 18.5L3 21"></path></svg>
+        <span>
+          <span class="brand-name">ShelfLife</span>
+          <span class="brand-tag">Fresh from your fridge!</span>
+        </span>
+      </a>
+      <nav aria-label="Main" class="tags">
+        <a href="#/inventory" data-tab="inventory"><span class="string"></span><span class="tag">Inventory</span></a>
+        <a href="#/scan" data-tab="scan"><span class="string"></span><span class="tag">Scan</span></a>
+        <a href="#/recipes" data-tab="recipes"><span class="string"></span><span class="tag">Recipes</span></a>
+        <a href="#/shopping" data-tab="shopping"><span class="string"></span><span class="tag">Shopping</span></a>
+      </nav>
+    </div>
+  </header>
+  <main id="app" class="wrap" tabindex="-1"></main>
+</div>
+<div id="modal-root"></div>
+</body>
+</html>
