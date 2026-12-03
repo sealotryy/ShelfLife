@@ -5,6 +5,7 @@ modules. It talks to the same backend as the React app in `../frontend`.
 
 | Tab | What it does | Backend it uses |
 |---|---|---|
+| Home | The sign with the name and the four pages; the logo in the header comes back here | none |
 | Inventory | Eat first carousel (you choose how many days ahead), mark eaten, edit expiry dates, everything in the kitchen colour-coded by days left | `GET /inventory`, `PATCH /inventory/{id}` |
 | Scan | Photo, then Check (fix anything, tick "Corrected" on unsure items, add what was missed), then Save | `POST /scan`, `GET /scan/estimate`, `POST /inventory/confirm` |
 | Recipes | Recipes for what needs eating, with real TheMealDB photos, meal filter, saved (starred) recipes, add missing ingredients to Shopping | TheMealDB via the recipes API: `/mealdb/filter.php`, `/mealdb/lookup.php`, `/mealdb/search.php` |
@@ -51,9 +52,9 @@ are kept in the browser (`localStorage`), so they're per device:
 index.html     header, tabs and the page shell
 styles.css     the chalkboard design (OKLCH colours)
 config.js      backend addresses
-js/main.js     switches tabs (#/inventory, #/scan, #/recipes, #/shopping)
+js/main.js     switches tabs (#/home, #/inventory, #/scan, #/recipes, #/shopping)
 js/api.js      every backend call
 js/store.js    the browser-saved extras listed above
 js/util.js     dates, "1/2 dozen" / "1 dozen & 6 ct" counts, icons
-js/inventory.js, js/scan.js, js/recipes.js, js/shopping.js   one file per tab
+js/home.js, js/inventory.js, js/scan.js, js/recipes.js, js/shopping.js   one file per tab
 ```

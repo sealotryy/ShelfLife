@@ -1,24 +1,26 @@
 // Tab router. Each tab module exports mount(root), which may return a cleanup function.
+import * as home from "./home.js";
 import * as inventory from "./inventory.js";
 import * as scan from "./scan.js";
 import * as recipes from "./recipes.js";
 import * as shopping from "./shopping.js";
 
-const TABS = { inventory, scan, recipes, shopping };
+const TABS = { home, inventory, scan, recipes, shopping };
 const root = document.getElementById("app");
 let cleanup = null;
 
 function route() {
   const name = (location.hash.match(/^#\/(\w+)/) || [])[1];
-  const tab = TABS[name] ? name : "inventory";
-  if (!TABS[name]) history.replaceState(null, "", "#/inventory");
+  const tab = TABS[name] ? name : "home";
+  if (!TABS[name]) history.replaceState(null, "", "#/home");
+  document.body.dataset.page = tab;   // the home screen has its own sign, so the header is hidden there
   document.querySelectorAll(".tags a").forEach((a) => {
     if (a.dataset.tab === tab) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
   if (typeof cleanup === "function") cleanup();
   root.innerHTML = "";
-  document.title = `ShelfLife · ${tab[0].toUpperCase()}${tab.slice(1)}`;
+  document.title = tab === "home" ? "ShelfLife" : `ShelfLife · ${tab[0].toUpperCase()}${tab.slice(1)}`;
   cleanup = TABS[tab].mount(root);
   window.scrollTo(0, 0);
 }

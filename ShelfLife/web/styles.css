@@ -47,6 +47,31 @@ h1, h2, h3 { font-weight: 400; margin: 0; }
 
 .wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 56px clamp(16px, 4vw, 48px) 48px; display: flex; flex-direction: column; gap: 32px; outline: none; }
 
+/* ---- home ---- */
+body:not([data-page]) .plank, body[data-page="home"] .plank { display: none; }
+body[data-page="home"] .wrap { flex: 1; justify-content: center; padding-top: 32px; padding-bottom: 32px; }
+.home { display: flex; flex-direction: column; align-items: center; }
+.sign { width: 100%; max-width: 640px; padding: clamp(28px, 5vw, 44px) 24px clamp(24px, 4vw, 36px); display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--cream); border-radius: 16px; border-bottom: 6px solid oklch(0 0 0 / 0.32); background-color: var(--wood); background-image: repeating-linear-gradient(180deg in oklch, oklch(0 0 0 / 0.07) 0 2px, transparent 2px 8px); }
+.sign svg { width: clamp(88px, 16vw, 128px); height: auto; }
+.sign .brand-name { margin-top: 12px; font-size: clamp(48px, 11vw, 84px); }
+.sign .brand-tag { margin: 12px 0 0; font-size: clamp(16px, 3vw, 20px); }
+.home .tags { width: 100%; max-width: 600px; align-self: center; margin: 0; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-evenly; gap: 0 12px; }
+.home .tags .string { height: 28px; }
+.home .tags .tag { font-size: clamp(26px, 4vw, 30px); padding: 10px 18px 14px; }
+.home .tags a:hover .tag { background: var(--yolk); }
+@media (max-width: 620px) {
+  .home .tags { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 360px; }
+  .home .tags .tag { width: 100%; text-align: center; }
+}
+@media (max-height: 520px) {   /* a phone held sideways: keep the buttons on screen */
+  body[data-page="home"] .wrap { padding-top: 16px; padding-bottom: 16px; }
+  .sign { padding: 16px 24px; }
+  .sign svg { width: 64px; }
+  .sign .brand-name { margin-top: 4px; font-size: 48px; }
+  .sign .brand-tag { margin-top: 6px; }
+  .home .tags .string { height: 18px; }
+}
+
 /* ---- type ---- */
 .h1 { font-family: var(--chalk-font); font-size: clamp(40px, 5vw, 56px); line-height: 0.95; }
 .h2 { font-family: var(--chalk-font); font-size: 32px; line-height: 1.1; }
