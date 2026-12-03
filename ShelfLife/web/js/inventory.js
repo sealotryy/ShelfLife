@@ -2,6 +2,7 @@
 import { api, explain } from "./api.js";
 import { store } from "./store.js";
 import { rerender } from "./dom.js";
+import * as alerts from "./alerts.js";
 import { esc, daysUntil, addDays, shortDate, longToday, amount, statusHue, tone, gradientHue, icon, todayIso, plural } from "./util.js";
 
 export function mount(root) {
@@ -43,6 +44,8 @@ export function mount(root) {
       <a class="btn btn-yolk" href="#/scan">${icon.camera()} Scan groceries</a>
     </div>
 
+    ${reminders()}
+
     <section aria-labelledby="eat-first" style="display:flex;flex-direction:column;gap:16px">
       <div class="sec-head">
         <div>
@@ -75,6 +78,26 @@ export function mount(root) {
         <div class="trow head"><span>Item</span><span>Days left</span><span>Estimated expiry</span></div>
         ${rows.map(row).join("")}
       </div>` : `<div class="empty"><p class="h3" style="margin:0">Your kitchen is empty</p><p class="note" style="margin-top:8px">Scan a grocery haul or your open fridge to get started</p></div>`}
+    </section>`;
+  };
+
+  const reminders = () => {
+    const state = alerts.permission(), on = alerts.isOn(), { lead } = alerts.settings();
+    const words = on ? "Reminders are on. You'll get one before food reaches its date, while ShelfLife is open in a tab."
+      : state === "denied" ? "Notifications are blocked for this site. Allow them in your browser's site settings to get reminders."
+      : state === "unsupported" ? "This browser can't show notifications here. The number on the Inventory tag still shows what's due."
+      : "Get a notification before food reaches its date, while ShelfLife is open in a tab.";
+    const button = on ? `<button type="button" id="remind-btn" class="btn btn-chalk btn-sm" data-act="remind-off">Turn off</button>`
+      : state === "default" || state === "granted" ? `<button type="button" id="remind-btn" class="btn btn-yolk btn-sm" data-act="remind-on">Turn on reminders</button>` : "";
+    return `<section class="remind" aria-labelledby="remind-title">
+      <div class="remind-words">
+        <h2 id="remind-title" class="h3 yolk">Reminders</h2>
+        <p class="note" role="status">${words}</p>
+      </div>
+      <label class="remind-lead">Flag food
+        <select id="remind-lead" class="field">${alerts.LEAD_CHOICES.map((n) => `<option value="${n}"${n === lead ? " selected" : ""}>${plural(n, "day")}</option>`).join("")}</select>
+        before its date</label>
+      ${button}
     </section>`;
   };
 
@@ -162,6 +185,11 @@ export function mount(root) {
         s.error = "";
       } catch (err) { s.error = explain(err); }
       delete s.busy[it.id]; render();
+      alerts.refresh();
+    } else if (act === "remind-on") {
+      await alerts.turnOn(); render();
+    } else if (act === "remind-off") {
+      alerts.turnOff(); render();
     }
   };
 
@@ -172,7 +200,8 @@ export function mount(root) {
       const n = Math.max(0, Math.min(30, Math.round(Number(e.target.value) || 0)));
       s.maxDays = n; store.set("daysAhead", n);
       render();
-    } else if (e.target.dataset.field === "expDraft") s.expDraft = e.target.value;
+    } else if (e.target.id === "remind-lead") { alerts.setLead(Number(e.target.value)); render(); }
+    else if (e.target.dataset.field === "expDraft") s.expDraft = e.target.value;
   };
   const onFocus = (e) => { if (e.target.id === "days-in" && !s.editingDays) { s.editingDays = true; render(); } };
 
@@ -189,6 +218,7 @@ export function mount(root) {
         it.expires_on = s.expDraft; s.error = "";
       } catch (err) { s.error = explain(err); }
       s.editingExp = null; render();
+      alerts.refresh();
     }
   };
   const onKey = (e) => { if (e.key === "Escape" && (s.editingExp || s.editingDays)) { s.editingExp = null; s.editingDays = false; render(); } };

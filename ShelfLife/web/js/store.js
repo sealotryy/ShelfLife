@@ -6,6 +6,8 @@
 //   hideConfirm "don't show this message again" on the Shopping popup
 //   buyAgain    things you marked eaten [{name, qty, unit}]
 //   daysAhead   the Inventory "Show the next N days" number
+//   reminders   expiry reminders {on, lead: days before the date}
+//   remindersSent  which items have already had a notification
 const KEY = "shelflife.v1";
 let data = {};
 try { data = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch { data = {}; }
