@@ -74,7 +74,9 @@ export function mount(root) {
         list.forEach((m) => cache.set(m.idMeal, m));
       } else if (s.ing) {
         const n = s.ing.name.trim().toLowerCase();
-        const tries = [...new Set([n, n.replace(/s$/, ""), n.endsWith("s") ? n : n + "s", n.split(" ").pop()])];
+        // TheMealDB lists some foods only in the plural: strawberry -> strawberries, potato -> potatoes
+        const many = n.endsWith("s") ? n : /[^aeiou]y$/.test(n) ? n.slice(0, -1) + "ies" : /[^aeiou]o$/.test(n) ? n + "es" : n + "s";
+        const tries = [...new Set([n, n.replace(/s$/, ""), many, n + "s", n.split(" ").pop()])];
         for (const t of tries) { list = (await api.mealFilter(t)).meals || []; if (list.length) break; }
       }
       list = list.slice(0, MAX_MEALS);
