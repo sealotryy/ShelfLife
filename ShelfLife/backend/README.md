@@ -47,6 +47,28 @@ Without `best.pt`, YOLO scans return HTTP 503 with instructions.
 `YOLO_CONF` (default 0.25) is the minimum confidence for a box: raise it if you see
 false detections, lower it if items are missed.
 
+## Expiry email
+
+`.github/workflows/expiry-email.yml` runs `send_expiry_email.py` once a day on GitHub, so it works with
+the website closed and no computer on. It emails when food is due within 2 days or passed its date
+yesterday, and sends nothing otherwise. An item is in each day's email until it's marked eaten.
+
+Set it up once, in the repository's Settings -> Secrets and variables -> Actions:
+
+| Secret | Value |
+|---|---|
+| `SUPABASE_URL`, `SUPABASE_KEY` | the same as in `backend/.env` |
+| `SMTP_USER` | the Gmail address that sends the email |
+| `SMTP_PASSWORD` | a Gmail [app password](https://myaccount.google.com/apppasswords) (needs 2-Step Verification) |
+| `ALERT_EMAIL_TO` | optional: who gets it (default: `SMTP_USER`) |
+
+Optional *variables*: `ALERT_LEAD_DAYS` (default 2) and `ALERT_TIMEZONE` (default `America/Los_Angeles`).
+This is separate from the days chosen in the website's Reminders box, which is kept in the browser.
+
+Scheduled runs need the workflow on the default branch. To test it, use Actions -> Expiry email ->
+Run workflow, or `python send_expiry_email.py --dry-run` to print the email. GitHub turns schedules off
+in public repositories after 60 days without activity; re-enable it on the same page.
+
 ## Tests
 
 ```bash

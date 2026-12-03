@@ -54,7 +54,7 @@ number of days (default 2). With reminders switched on, the browser also shows o
 notification when food first enters each of those three stages.
 
 - Checks run when the site opens, when you change tabs or come back to it, and every 30 minutes.
-- **Nothing is sent while the site is closed.** That needs Web Push and a scheduled job on the server.
+- **These notifications stop when the site is closed.** The daily email covers that: see "Expiry email" in `../backend/README.md`.
 - Notifications need `localhost` or HTTPS. iPhone Safari tabs don't offer them; the tag count still works.
 
 ## Files
