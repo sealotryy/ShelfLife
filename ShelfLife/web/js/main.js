@@ -4,6 +4,7 @@ import * as inventory from "./inventory.js";
 import * as scan from "./scan.js";
 import * as recipes from "./recipes.js";
 import * as shopping from "./shopping.js";
+import * as alerts from "./alerts.js";
 
 const TABS = { home, inventory, scan, recipes, shopping };
 const root = document.getElementById("app");
@@ -27,3 +28,4 @@ function route() {
 
 window.addEventListener("hashchange", route);
 route();
+alerts.start();   // after the router, so the tags it marks are already drawn

@@ -6,7 +6,7 @@ modules. It talks to the same backend as the React app in `../frontend`.
 | Tab | What it does | Backend it uses |
 |---|---|---|
 | Home | The sign with the name and the four pages; the logo in the header comes back here | none |
-| Inventory | Eat first carousel (you choose how many days ahead), mark eaten, edit expiry dates, everything in the kitchen colour-coded by days left | `GET /inventory`, `PATCH /inventory/{id}` |
+| Inventory | Eat first carousel (you choose how many days ahead), mark eaten, edit expiry dates, everything in the kitchen colour-coded by days left, expiry reminders | `GET /inventory`, `PATCH /inventory/{id}` |
 | Scan | Photo, then Check (fix anything, tick "Corrected" on unsure items, add what was missed), then Save | `POST /scan`, `GET /scan/estimate`, `POST /inventory/confirm` |
 | Recipes | Recipes for what needs eating, with real TheMealDB photos, meal filter, saved (starred) recipes, add missing ingredients to Shopping | TheMealDB via the recipes API: `/mealdb/filter.php`, `/mealdb/lookup.php`, `/mealdb/search.php` |
 | Shopping | Tick things off, choose per item whether it goes into Inventory, saved recipes on/off, labels, Buy again | `GET/POST/PATCH/DELETE /shopping`, `GET /scan/estimate`, `POST /inventory/confirm` |
@@ -45,6 +45,17 @@ are kept in the browser (`localStorage`), so they're per device:
 - each shopping item's Inventory / Not a food item choice
 - "Don't show this message again" on the Shopping popup
 - the Buy again list and the "Show the next N days" number
+- whether reminders are on, how many days ahead they warn, and which have been sent
+
+## Expiry reminders
+
+The Inventory tag shows how many foods are past their date, due today, or due within the chosen
+number of days (default 2). With reminders switched on, the browser also shows one summary
+notification when food first enters each of those three stages.
+
+- Checks run when the site opens, when you change tabs or come back to it, and every 30 minutes.
+- **Nothing is sent while the site is closed.** That needs Web Push and a scheduled job on the server.
+- Notifications need `localhost` or HTTPS. iPhone Safari tabs don't offer them; the tag count still works.
 
 ## Files
 
@@ -54,6 +65,8 @@ styles.css     the chalkboard design (OKLCH colours)
 config.js      backend addresses
 js/main.js     switches tabs (#/home, #/inventory, #/scan, #/recipes, #/shopping)
 js/api.js      every backend call
+js/alerts.js   expiry reminders (tag count, notifications); alert-rules.js decides what's due
+sw.js          opens Inventory when a reminder is tapped
 js/store.js    the browser-saved extras listed above
 js/util.js     dates, "1/2 dozen" / "1 dozen & 6 ct" counts, icons
 js/home.js, js/inventory.js, js/scan.js, js/recipes.js, js/shopping.js   one file per tab
