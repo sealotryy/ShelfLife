@@ -75,7 +75,7 @@ export function mount(root) {
         <div class="legend" role="img" aria-label="Days left colour key: red means 1 day or less, green means 7 or more days"><span>1 day or less</span><i></i><span>7+ days</span></div>
       </div>
       ${rows.length ? `<div class="panel">
-        <div class="trow head"><span>Item</span><span>Days left</span><span>Estimated expiry</span></div>
+        <div class="trow head"><span>Item</span><span>Days left</span><span>Estimated expiry</span><span><span class="sr-only">Delete</span></span></div>
         ${rows.map(row).join("")}
       </div>` : `<div class="empty"><p class="h3" style="margin:0">Your kitchen is empty</p><p class="note" style="margin-top:8px">Scan a grocery haul or your open fridge to get started</p></div>`}
     </section>`;
@@ -135,6 +135,7 @@ export function mount(root) {
       <span style="min-width:0"><b>${esc(it.name)}</b> <span class="muted" style="display:inline-block">${esc(amount(it.quantity, it.unit))}</span></span>
       <span style="font-weight:700;color:${it.days == null ? "var(--chalk-60)" : tone(gradientHue(it.days))}">${days}</span>
       <span style="min-width:0">${expEditor(key, it) || `<button type="button" class="expbtn" data-act="edit-exp" data-key="${esc(key)}" data-id="${esc(it.id)}" title="Change the estimated expiry" style="font-size:inherit">${esc(shortDate(it.expires_on))} ${icon.pen()}</button>`}</span>
+      <button type="button" class="btn-x" data-act="delete" data-id="${esc(it.id)}" aria-label="Delete ${esc(it.name)}" title="Delete from your kitchen"${s.busy[it.id] ? " disabled" : ""}>${icon.trash()}</button>
     </div>`;
   };
 
@@ -183,6 +184,16 @@ export function mount(root) {
           ? [...list.filter((x) => x.name.toLowerCase() !== it.name.toLowerCase()), { name: it.name, qty: it.quantity, unit: it.unit }]
           : list.filter((x) => x.name.toLowerCase() !== it.name.toLowerCase()));
         s.error = "";
+      } catch (err) { s.error = explain(err); }
+      delete s.busy[it.id]; render();
+      alerts.refresh();
+    } else if (act === "delete") {
+      const it = s.items.find((x) => x.id === b.dataset.id);
+      if (!it || !confirm(`Delete ${it.name} from your kitchen? This can't be undone.`)) return;
+      s.busy[it.id] = true; render();
+      try {
+        await api.deleteItem(it.id);
+        s.items = s.items.filter((x) => x.id !== it.id); s.error = "";
       } catch (err) { s.error = explain(err); }
       delete s.busy[it.id]; render();
       alerts.refresh();
