@@ -37,6 +37,7 @@ export const api = {
   inventory: () => call(API, "/inventory"),
   confirm: (items) => call(API, "/inventory/confirm", json("POST", items)),
   updateItem: (id, patch) => call(API, `/inventory/${id}`, json("PATCH", patch)),
+  deleteItem: (id) => call(API, `/inventory/${id}`, { method: "DELETE" }),
   // shopping
   shopping: () => call(API, "/shopping"),
   addShopping: (items) => call(API, "/shopping", json("POST", items)),

@@ -6,7 +6,7 @@ modules. It talks to the same backend as the React app in `../frontend`.
 | Tab | What it does | Backend it uses |
 |---|---|---|
 | Home | The sign with the name and the four pages; the logo in the header comes back here | none |
-| Inventory | Eat first carousel (you choose how many days ahead), mark eaten, edit expiry dates, everything in the kitchen colour-coded by days left, expiry reminders | `GET /inventory`, `PATCH /inventory/{id}` |
+| Inventory | Eat first carousel (you choose how many days ahead), mark eaten, edit expiry dates, delete items, everything in the kitchen colour-coded by days left, expiry reminders | `GET /inventory`, `PATCH /inventory/{id}`, `DELETE /inventory/{id}` |
 | Scan | Photo, then Check (fix anything, tick "Corrected" on unsure items, add what was missed), then Save | `POST /scan`, `GET /scan/estimate`, `POST /inventory/confirm` |
 | Recipes | Recipes for what needs eating, with real TheMealDB photos, meal filter, saved (starred) recipes, add missing ingredients to Shopping | TheMealDB via the recipes API: `/mealdb/filter.php`, `/mealdb/lookup.php`, `/mealdb/search.php` |
 | Shopping | Tick things off, choose per item whether it goes into Inventory, saved recipes on/off, labels, Buy again | `GET/POST/PATCH/DELETE /shopping`, `GET /scan/estimate`, `POST /inventory/confirm` |
